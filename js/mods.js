@@ -1,7 +1,17 @@
 // MOD：.js / .ts（TypeScript）/ .json / .xml に対応。すべて最終的にJavaScriptとして実行する
 (function () {
   const CF = window.CF;
-  const KEY = 'cubeforge.mods', MAPKEY = 'cubeforge.blockmap';
+  const KEY = 'cubeforge.mods', MAPKEY = 'cubeforge.blockmap', SETKEY = 'cubeforge.modsettings';
+
+  // MODが作る設定（true/false）。値は「MODの id:キー」ごとに保存する
+  CF.modToggles = [];
+  CF.modValues = {};
+  CF.setModToggle = function (item, v) {
+    item.value = !!v;
+    CF.modValues[item.key] = item.value;
+    writeJSON(SETKEY, CF.modValues);
+    if (item.onChange) { try { item.onChange(item.value); } catch (e) { CF.toast(String(e && e.message || e)); } }
+  };
   const DEFAULT_HOTBAR = CF.HOTBAR.slice();
   const TS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/typescript/5.4.5/typescript.min.js';
 
@@ -63,6 +73,23 @@
       },
       // リアル表現（影・AO・テクスチャ）を有効にする。影MODはこれを呼ぶだけ
       setRealism: function (on) { CF.setRealism(!!on); },
+      // 設定画面に true/false の設定を追加する。{ key, label, default, onChange(v) }。戻り値は現在の値
+      addToggle: function (opt) {
+        const full = m.id + ':' + String(opt.key);
+        const item = {
+          key: full,
+          label: String(opt.label || opt.key),
+          value: full in CF.modValues ? !!CF.modValues[full] : !!opt.default,
+          onChange: typeof opt.onChange === 'function' ? opt.onChange : null
+        };
+        CF.modToggles.push(item);
+        if (item.onChange) { try { item.onChange(item.value); } catch (e) { m.error = String((e && e.message) || e); } }
+        return item.value;
+      },
+      getToggle: function (key) {
+        const t = CF.modToggles.find(function (x) { return x.key === m.id + ':' + String(key); });
+        return t ? t.value : false;
+      },
       on: function (ev, fn) { (CF.handlers[ev] = CF.handlers[ev] || []).push(fn); },
       message: function (text) { CF.toast(String(text)); },
       getBlock: function (x, y, z) { return CF.blk(x, y, z); },
@@ -105,6 +132,8 @@
   CF.reloadMods = function () {
     CF.customBlocks = [];
     CF.handlers = {};
+    CF.modToggles = [];
+    CF.modValues = readJSON(SETKEY, {});
     CF.modKeys = {};
     CF.clearOverlays();
     CF.realism = false;
@@ -167,7 +196,12 @@
         return { key: String(b.key), name: String(b.name || b.key), color: parseColor(b.color) };
       }),
       hotbar: (d.hotbar || []).map(function (h) { return { slot: +h.slot, key: String(h.key) }; }),
-      messages: (d.messages || []).map(function (m) { return { event: String(m.event), key: String(m.key), text: String(m.text) }; })
+      settings: (d.settings || []).map(function (s) {
+        return { key: String(s.key), label: String(s.label || s.key), default: !!s.default };
+      }),
+      messages: (d.messages || []).map(function (m) {
+        return { event: String(m.event), key: String(m.key), text: String(m.text), when: m.when ? String(m.when) : null };
+      })
     });
   }
 
@@ -201,6 +235,10 @@
   function fromModel(model) {
     const lines = ['// generated from a declarative mod'];
     if (model.realism) lines.push('api.setRealism(true);');
+    (model.settings || []).forEach(function (s) {
+      lines.push('api.addToggle({ key: ' + JSON.stringify(s.key) + ', label: ' + JSON.stringify(s.label) +
+                 ', default: ' + (s.default ? 'true' : 'false') + ' });');
+    });
     model.blocks.forEach(function (b) {
       lines.push('api.registerBlock({ key: ' + JSON.stringify(b.key) + ', name: ' + JSON.stringify(b.name) +
                  ', color: ' + b.color + ' });');
@@ -210,7 +248,8 @@
     });
     model.messages.forEach(function (m) {
       lines.push('api.on(' + JSON.stringify(m.event) + ', function (x, y, z, id) { if (id === api.blockId(' +
-                 JSON.stringify(m.key) + ')) api.message(' + JSON.stringify(m.text) + '); });');
+                 JSON.stringify(m.key) + ')' + (m.when ? ' && api.getToggle(' + JSON.stringify(m.when) + ')' : '') +
+                 ') api.message(' + JSON.stringify(m.text) + '); });');
     });
     return lines.join('\n');
   }

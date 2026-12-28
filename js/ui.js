@@ -241,6 +241,28 @@
       list.appendChild(row);
     });
 
+    // MODが作った設定（true/false）
+    if (CF.modToggles.length) {
+      const mg = el('div', 'group');
+      mg.textContent = CF.t('grp.mods');
+      list.appendChild(mg);
+      CF.modToggles.forEach(function (item) {
+        const row = el('div', 'row');
+        const label = el('span'); label.textContent = item.label;
+        const ctl = el('div', 'ctl');
+        const b = el('button', 'toggle');
+        const paint = function () {
+          b.setAttribute('aria-pressed', String(item.value));
+          b.textContent = item.value ? CF.t('set.on') : CF.t('set.off');
+        };
+        paint();
+        b.addEventListener('click', function () { CF.setModToggle(item, !item.value); paint(); });
+        ctl.appendChild(b);
+        row.appendChild(label); row.appendChild(ctl);
+        list.appendChild(row);
+      });
+    }
+
     // リアル表現の状態（MODで決まるので読み取り専用）
     const rs = el('div', 'row');
     const rl = el('span'); rl.textContent = CF.t('ui.realismStatus');

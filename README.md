@@ -63,6 +63,28 @@ api.ui.key("KeyM", () => {});
 
 > MODは同じページの中で実行されます。信頼できるMODだけ入れてください。
 
+### 設定（true / false）をJSONMODで作る
+
+JSONのMODには `settings` を書けます。設定画面の「MOD設定」にON/OFFのスイッチが出ます。`messages` の `when` に設定のキーを書くと、そのスイッチがONのときだけメッセージが出ます。
+
+```json
+{
+  "name": "にぎやか",
+  "settings": [
+    { "key": "loud", "label": "にぎやかモード", "default": false }
+  ],
+  "blocks": [ { "key": "bell", "name": "ベル", "color": "#ffcc00" } ],
+  "hotbar": [ { "slot": 6, "key": "bell" } ],
+  "messages": [ { "event": "place", "key": "bell", "text": "チリン", "when": "loud" } ]
+}
+```
+
+- `settings`：`key`（キー）、`label`（画面に出る名前）、`default`（最初の値。`true` か `false`）
+- `messages` の `when`：このキーの設定がONのときだけ出す（省略すると常に出す）
+- 設定の値は、MODごとにこのブラウザに保存されます
+
+JS・TypeScript のMODでは `api.addToggle({ key, label, default, onChange(v) {} })` で同じ設定を作れます。`api.getToggle(key)` で今の値を読めます。
+
 ## 保存
 
 「保存」でブラウザ内（localStorage）に保存します。保存されるのは、変更したチャンク、種、モード、体力、在庫、プレイヤーの位置です。
@@ -83,6 +105,10 @@ js/      core, settings, i18n, i18n-ext, atlas, world, mesh, render, sky, sound,
 ```
 
 ## 変更履歴
+
+### 未リリース（次版 v1.5 予定）
+- **MOD設定**：MODが作るON/OFFの設定を、設定画面の「MOD設定」に表示します。JSONの `settings` と `messages` の `when` で書けます。JS・TSでは `api.addToggle` を使います。
+- **修正**：設定画面の「音」の見出しが翻訳されず、キーのまま出ていた問題を直しました。
 
 ### v1.4
 - **ドロップ（サバイバル）**：壊したブロックは小さなアイテムになって地面に落ちます。近づくと拾えて、在庫に入ります。
