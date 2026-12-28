@@ -133,15 +133,19 @@
     CF.camera.updateProjectionMatrix();
   };
 
-  // 鏡に映す景色を、プレイヤーの位置から時々撮り直す（リアル表現のときだけ。撮るときは鏡自身を隠す）
-  CF.updateEnv = function (dt) {
+  // 鏡に映す景色は、見ている鏡の手前の点から毎フレーム撮る（リアル表現のときだけ）。
+  // 鏡の向こう側はブロックに隠れるので、鏡を透かした景色は映らない。撮るときは鏡自身を隠す。
+  CF.updateEnv = function () {
     if (!CF.realism || !CF.envCam) return;
-    CF.envTimer += dt || 0;
-    if (CF.envTimer < 0.15) return;   // 鏡の景色は細かく撮り直して、向きを変えても遅れにくくする
-    CF.envTimer = 0;
+    const t = CF.target;
+    if (t && CF.blockDef(CF.blk(t.x, t.y, t.z)).mirror) {
+      // 見ている鏡の、見ている側の面から少し外に出した点
+      CF.envAnchor = { x: t.x + 0.5 + t.nx * 0.55, y: t.y + 0.5 + t.ny * 0.55, z: t.z + 0.5 + t.nz * 0.55 };
+    }
+    if (!CF.envAnchor) return;
     const hidden = [];
     CF.chunks.forEach(function (c) { if (c.mirror && c.mirror.visible) { c.mirror.visible = false; hidden.push(c.mirror); } });
-    CF.envCam.position.copy(CF.camera.position);
+    CF.envCam.position.set(CF.envAnchor.x, CF.envAnchor.y, CF.envAnchor.z);
     CF.envCam.update(CF.renderer, CF.scene);
     hidden.forEach(function (m) { m.visible = true; });
   };
