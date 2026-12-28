@@ -52,7 +52,8 @@
         CF.customBlocks.push({
           id: id,
           name: String(opt.name || opt.key),
-          color: typeof opt.color === 'number' ? opt.color : 0xffffff
+          color: typeof opt.color === 'number' ? opt.color : 0xffffff,
+          mirror: !!opt.mirror   // 鏡のように光を映す（リアル表現のとき周りの景色が映る）
         });
         return id;
       },
@@ -108,7 +109,8 @@
     CF.modKeys = {};
     CF.clearOverlays();
     CF.realism = false;
-    for (let i = 0; i < DEFAULT_HOTBAR.length; i++) CF.HOTBAR[i] = DEFAULT_HOTBAR[i];
+    // クリエイティブは初期ホットバーに戻す。サバイバルは拾った並びを残す（MODの設定は下で入り直す）
+    if (CF.settings.mode === 'creative') for (let i = 0; i < DEFAULT_HOTBAR.length; i++) CF.HOTBAR[i] = DEFAULT_HOTBAR[i];
     CF.modList.forEach(function (m) {
       m.error = null;
       if (m.enabled) runMod(m);

@@ -31,7 +31,8 @@
     slotEls = CF.HOTBAR.map(function (id, i) {
       const d = el('div', 'slot');
       const hex = CF.blockDef(id).top.toString(16).padStart(6, '0');
-      d.innerHTML = '<b>' + (i + 1) + '</b><div class="swatch" style="background:#' + hex + '"></div>';
+      d.innerHTML = '<b>' + (i + 1) + '</b><div class="swatch' + (id ? '' : ' none') + '"' +
+        (id ? ' style="background:#' + hex + '"' : '') + '></div>';
       hb.appendChild(d);
       return d;
     });
@@ -49,6 +50,7 @@
   // 選択中のブロック名。サバイバルでは在庫数も出す
   CF.updateBlockName = function () {
     const id = CF.HOTBAR[CF.state.slot];
+    if (!id) { $('blockname').textContent = CF.t('ui.emptySlot'); return; }
     const cnt = CF.settings.mode === 'survival' ? ' ×' + (CF.inv[id] || 0) : '';
     $('blockname').textContent = CF.blockDef(id).name + cnt;
   };
@@ -161,7 +163,7 @@
     else if (kind === 'fps') $('fps').hidden = !CF.settings.showFps;
     else if (kind === 'touch') CF.updateTouchVisibility();
     else if (kind === 'sound') { CF.updateVolume(); if (CF.settings.sound) CF.unlockAudio(); }
-    else if (kind === 'mode') { CF.updateTouchVisibility(); CF.updateHearts(); CF.player.vy = 0; }
+    else if (kind === 'mode') { CF.applyStartHotbar(); CF.updateTouchVisibility(); CF.updateHearts(); CF.player.vy = 0; }
     else if (kind === 'lang') { CF.applyI18n(); CF.invalidateBlocks(); CF.refreshAllUI(); }
   }
 
@@ -447,7 +449,7 @@
     hb.innerHTML = '';
     CF.HOTBAR.forEach(function (id, i) {
       const s = el('button', 'invslot' + (i === CF.state.slot ? ' on' : ''));
-      s.textContent = (i + 1) + ' ' + CF.blockDef(id).name;
+      s.textContent = (i + 1) + ' ' + (id ? CF.blockDef(id).name : CF.t('ui.emptySlot'));
       s.addEventListener('click', function () { CF.selectSlot(i); buildInventory(); });
       hb.appendChild(s);
     });

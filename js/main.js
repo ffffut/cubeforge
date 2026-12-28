@@ -12,8 +12,21 @@
   CF.inv = {};
   CF.addItem = function (id) {
     if (!id) return;
+    const had = CF.inv[id] > 0;
     CF.inv[id] = (CF.inv[id] || 0) + 1;
+    // 初めて拾ったものは、空いているホットバー枠に入れる
+    if (!had && CF.settings.mode === 'survival' && CF.HOTBAR.indexOf(id) < 0) {
+      const e = CF.HOTBAR.indexOf(0);
+      if (e >= 0) { CF.HOTBAR[e] = id; CF.refreshHotbar(); }
+    }
     CF.updateBlockName();
+  };
+
+  // 最初のホットバー：クリエイティブは初期の並び、サバイバルは空
+  CF.applyStartHotbar = function () {
+    const creative = CF.settings.mode === 'creative';
+    for (let i = 0; i < CF.HOTBAR.length; i++) CF.HOTBAR[i] = creative ? CF.DEFAULT_HOTBAR[i] : 0;
+    if (CF.refreshHotbar) CF.refreshHotbar();
   };
   CF.takeItem = function (id) {
     CF.inv[id] = Math.max(0, (CF.inv[id] || 0) - 1);
@@ -71,6 +84,8 @@
   CF.newWorld = function () {
     CF.SEED = (Math.random() * 1e9) | 0;
     CF.inv = {};
+    CF.clearDrops();
+    CF.applyStartHotbar();
     CF.clearWorld();
     CF.respawn();
     CF.updateChunks(CF.player.x, CF.player.z, 40, 0);
@@ -119,6 +134,7 @@
         mode: CF.settings.mode,
         hp: p.hp,
         inv: CF.inv,
+        hotbar: CF.HOTBAR.slice(),
         player: { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch },
         edits: edits
       }));
@@ -153,6 +169,13 @@
       Object.assign(CF.player, d.player, { vy: 0, onGround: false, fall: 0 });
       CF.player.hp = typeof d.hp === 'number' ? d.hp : CF.MAX_HP;
       CF.inv = (d.inv && typeof d.inv === 'object') ? d.inv : {};
+      CF.clearDrops();
+      if (Array.isArray(d.hotbar) && d.hotbar.length === CF.HOTBAR.length) {
+        for (let i = 0; i < CF.HOTBAR.length; i++) CF.HOTBAR[i] = d.hotbar[i] | 0;
+      } else {
+        CF.applyStartHotbar();
+      }
+      if (CF.refreshHotbar) CF.refreshHotbar();
       CF.updateBlockName();
       CF.updateChunks(CF.player.x, CF.player.z, 40, 0);
       CF.updateHearts();
@@ -172,7 +195,7 @@
   CF.initUI();
   CF.reloadMods();
 
-  if (!CF.loadWorld(true)) CF.respawn();
+  if (!CF.loadWorld(true)) { CF.respawn(); CF.applyStartHotbar(); }
   CF.updateChunks(CF.player.x, CF.player.z, 40, 0);
   CF.setPlaying(false);
   CF.openMenu();
@@ -209,7 +232,8 @@
         CF.breakTarget();
         if (CF.blk(t.x, t.y, t.z) !== before) {
           CF.sfx('break');
-          if (S.mode === 'survival') CF.addItem(before);
+          // サバイバルでは、壊したブロックは地面にアイテムとして落ちる（拾うと在庫に入る）
+          if (S.mode === 'survival') CF.spawnDrop(t.x, t.y, t.z, before);
         }
       }
       if (inp.doPlace) {
@@ -242,6 +266,7 @@
       CF.highlight.visible = false;
     }
 
+    CF.updateDrops(dt, p.x, p.y, p.z);
     CF.updateSky(CF.phase, dt, p.x, p.z);
     CF.updateInfo(CF.phase);
     CF.drawOverlays(now, { x: p.x, y: p.y, z: p.z, yaw: p.yaw });

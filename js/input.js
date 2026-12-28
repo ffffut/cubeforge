@@ -213,4 +213,5 @@
   bindTap('btn-break', function () { inp.doBreak = true; });
   bindTap('btn-place', function () { inp.doPlace = true; });
   bindTap('btn-menu', function () { CF.openMenu(); });
+  bindTap('btn-inv', function () { CF.toggleInventory(); });
 })();

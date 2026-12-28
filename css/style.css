@@ -34,6 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:#f2f4f8;
 #touch-buttons{position:absolute;right:20px;bottom:24px;display:grid;grid-template-columns:repeat(2,auto);gap:12px;pointer-events:auto}
 .tbtn{min-width:calc(72px*var(--ts));height:calc(72px*var(--ts));border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(12,16,28,.55);color:#fff;font-family:inherit;font-size:calc(14px*var(--ts));font-weight:600;padding:0 10px;touch-action:none}
 .tbtn[hidden]{display:none}
+.swatch.none{background:transparent!important;border:2px dashed rgba(255,255,255,.35)}
 .tbtn.big{min-width:calc(92px*var(--ts));height:calc(92px*var(--ts))}
 
 /* ---------- Menu ---------- */

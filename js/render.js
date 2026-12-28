@@ -54,6 +54,16 @@
     });
     CF.waterMat = CF.waterMatFlat;
 
+    // 鏡：フラット表示は普通の色のまま。リアル表現では金属のような反射になり、周りの景色が映る
+    CF.envRT = new THREE.WebGLCubeRenderTarget(128);
+    CF.envCam = new THREE.CubeCamera(0.5, 400, CF.envRT);
+    CF.scene.add(CF.envCam);
+    CF.envTimer = 1;
+    CF.mirrorMatFlat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    CF.mirrorMatReal = new THREE.MeshStandardMaterial({
+      vertexColors: true, metalness: 0.95, roughness: 0.04, envMap: CF.envRT.texture
+    });
+
     // 太陽の円（リアル表現のときだけ表示する。位置と色は sky.js の updateSky で決める）
     CF.sunDisc = new THREE.Mesh(
       new THREE.SphereGeometry(9, 20, 14),
@@ -121,6 +131,19 @@
   CF.applyFov = function () {
     CF.camera.fov = CF.settings.fov;
     CF.camera.updateProjectionMatrix();
+  };
+
+  // 鏡に映す景色を、プレイヤーの位置から時々撮り直す（リアル表現のときだけ。撮るときは鏡自身を隠す）
+  CF.updateEnv = function (dt) {
+    if (!CF.realism || !CF.envCam) return;
+    CF.envTimer += dt || 0;
+    if (CF.envTimer < 0.5) return;
+    CF.envTimer = 0;
+    const hidden = [];
+    CF.chunks.forEach(function (c) { if (c.mirror && c.mirror.visible) { c.mirror.visible = false; hidden.push(c.mirror); } });
+    CF.envCam.position.copy(CF.camera.position);
+    CF.envCam.update(CF.renderer, CF.scene);
+    hidden.forEach(function (m) { m.visible = true; });
   };
 
   CF.applyFog = function () {

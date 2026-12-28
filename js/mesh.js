@@ -22,7 +22,7 @@
     let c = colorCache.get(id);
     if (!c) {
       const d = CF.blockDef(id);
-      c = { known: id !== 0 && d.id === id, custom: d.custom, top: d.top, side: d.side, bottom: d.bottom };
+      c = { known: id !== 0 && d.id === id, custom: d.custom, mirror: !!d.mirror, top: d.top, side: d.side, bottom: d.bottom };
       colorCache.set(id, c);
     }
     return c;
@@ -101,6 +101,7 @@
   function disposeChunkMesh(c) {
     if (c.solid) { CF.scene.remove(c.solid); c.solid.geometry.dispose(); c.solid = null; }
     if (c.water) { CF.scene.remove(c.water); c.water.geometry.dispose(); c.water = null; }
+    if (c.mirror) { CF.scene.remove(c.mirror); c.mirror.geometry.dispose(); c.mirror = null; }
   }
   CF.disposeChunkMesh = disposeChunkMesh;
 
@@ -114,6 +115,7 @@
     const texOn = fx.texture, useAO = fx.ao;
     const S = { p: [], n: [], c: [], uv: [], i: [] };
     const T = { p: [], n: [], c: [], uv: [], i: [] };
+    const R = { p: [], n: [], c: [], uv: [], i: [] };   // 鏡（MODが mirror:true で登録したブロック）
     const d = c.data, ox = c.cx * CS, oz = c.cz * CS;
 
     for (let y = 0; y < H; y++) for (let lz = 0; lz < CS; lz++) for (let lx = 0; lx < CS; lx++) {
@@ -129,6 +131,8 @@
         } else if (b === B.GLASS) {
           // ガラスは半透明なので、水と同じ描画列に入れる
           if (nb !== B.GLASS && !CF.isOpaque(nb)) emit(T, get, wx, y, wz, fi, b, false, texOn);
+        } else if (colorsOf(b).mirror) {
+          if (!CF.isOpaque(nb)) emit(R, get, wx, y, wz, fi, b, useAO, texOn);
         } else if (!CF.isOpaque(nb)) {
           emit(S, get, wx, y, wz, fi, b, useAO, texOn);
         }
@@ -147,6 +151,12 @@
       c.water = toMesh(T, CF.waterMat);
       c.water.receiveShadow = sh;
       CF.scene.add(c.water);
+    }
+    if (R.i.length) {
+      c.mirror = toMesh(R, CF.realism ? CF.mirrorMatReal : CF.mirrorMatFlat);
+      c.mirror.castShadow = sh;
+      c.mirror.receiveShadow = sh;
+      CF.scene.add(c.mirror);
     }
     return true;
   };
