@@ -42,6 +42,21 @@
     CF.scene.add(CF.clouds);
   };
 
+  // 太陽の円：太陽の方向に置く。リアル表現のときだけ見え、地平線の下では隠す
+  function placeSun(px, pz, th, elev, dusk) {
+    const dx = Math.cos(th), dy = elev, dz = 0.25;
+    const len = Math.hypot(dx, dy, dz);
+    const d = 240;
+    const x = px + dx / len * d, y = dy / len * d, z = pz + dz / len * d;
+    CF.sunDisc.position.set(x, y, z);
+    CF.sunGlow.position.set(x, y, z);
+    const show = CF.realism && elev > -0.05;
+    CF.sunDisc.visible = CF.sunGlow.visible = show;
+    // 夕方は太陽が赤みを帯びる
+    CF.sunDisc.material.color.setRGB(1, 0.95 - dusk * 0.35, 0.72 - dusk * 0.4);
+    CF.sunGlow.material.color.setRGB(1, 0.88 - dusk * 0.3, 0.54 - dusk * 0.3);
+  }
+
   // 雲の板は140マス単位で動かす。雲の模様は世界に固定され、プレイヤーと一緒には流れない
   CF.updateSky = function (phase, dt, px, pz) {
     const th = 2 * Math.PI * phase - Math.PI / 2;
@@ -55,6 +70,7 @@
 
     CF.sun.target.position.set(px, 0, pz);
     CF.sun.position.set(px + Math.cos(th) * 120, Math.max(elev, -0.6) * 120, pz + 30);
+    placeSun(px, pz, th, elev, dusk);
     CF.sun.intensity = 0.05 + 0.85 * daylight;
     CF.sun.color.setRGB(1, 1 - dusk * 0.3, 1 - dusk * 0.5);
     CF.ambient.intensity = 0.22 + 0.5 * daylight;

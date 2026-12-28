@@ -45,7 +45,26 @@
     CF.atlasReal = makeTex(CF.buildAtlas(64), false);
 
     CF.solidMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    CF.waterMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.72, depthWrite: false });
+    // フラット表示の水（従来どおり）
+    CF.waterMatFlat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.72, depthWrite: false });
+    // リアル表現の水：太陽の光を約半分だけ反射する（鏡面反射の強さ 0.5、光沢の高い鏡面）
+    CF.waterMatReal = new THREE.MeshPhongMaterial({
+      vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false,
+      specular: new THREE.Color(0.5, 0.5, 0.5), shininess: 90
+    });
+    CF.waterMat = CF.waterMatFlat;
+
+    // 太陽の円（リアル表現のときだけ表示する。位置と色は sky.js の updateSky で決める）
+    CF.sunDisc = new THREE.Mesh(
+      new THREE.SphereGeometry(9, 20, 14),
+      new THREE.MeshBasicMaterial({ color: 0xfff1b8, fog: false, depthWrite: false })
+    );
+    CF.sunGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(18, 20, 14),
+      new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.22, fog: false, depthWrite: false })
+    );
+    CF.sunDisc.visible = CF.sunGlow.visible = false;
+    CF.scene.add(CF.sunDisc, CF.sunGlow);
 
     CF.highlight = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01, 1.01, 1.01)),
@@ -69,7 +88,8 @@
     const f = CF.fx();
     const map = f.texture ? (CF.realism ? CF.atlasReal : CF.atlasPixel) : null;
     CF.solidMat.map = map; CF.solidMat.needsUpdate = true;
-    CF.waterMat.map = map; CF.waterMat.needsUpdate = true;
+    CF.waterMatFlat.map = map; CF.waterMatFlat.needsUpdate = true;
+    CF.waterMatReal.map = map; CF.waterMatReal.needsUpdate = true;
   };
 
   CF.applyShadows = function () {
@@ -92,6 +112,7 @@
   // リアル表現のオン・オフ（MODから呼ぶ）。見た目を作り直す
   CF.setRealism = function (on) {
     CF.realism = !!on;
+    CF.waterMat = CF.realism ? CF.waterMatReal : CF.waterMatFlat;
     CF.applyMaterials();
     CF.applyShadows();
     CF.rebuildAll();
