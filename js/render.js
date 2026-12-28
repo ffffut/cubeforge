@@ -143,11 +143,14 @@
       CF.envAnchor = { x: t.x + 0.5 + t.nx * 0.55, y: t.y + 0.5 + t.ny * 0.55, z: t.z + 0.5 + t.nz * 0.55 };
     }
     if (!CF.envAnchor) return;
-    const hidden = [];
-    CF.chunks.forEach(function (c) { if (c.mirror && c.mirror.visible) { c.mirror.visible = false; hidden.push(c.mirror); } });
+    // 鏡を消すと、その後ろのブロックが透けて映ってしまう。そこで撮るときは、鏡を映さない普通の面に差し替えて、後ろを隠したままにする
+    const swapped = [];
+    CF.chunks.forEach(function (c) {
+      if (c.mirror) { swapped.push([c.mirror, c.mirror.material]); c.mirror.material = CF.mirrorMatFlat; }
+    });
     CF.envCam.position.set(CF.envAnchor.x, CF.envAnchor.y, CF.envAnchor.z);
     CF.envCam.update(CF.renderer, CF.scene);
-    hidden.forEach(function (m) { m.visible = true; });
+    swapped.forEach(function (s) { s[0].material = s[1]; });
   };
 
   CF.applyFog = function () {
