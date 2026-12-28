@@ -33,6 +33,8 @@
       const hex = CF.blockDef(id).top.toString(16).padStart(6, '0');
       d.innerHTML = '<b>' + (i + 1) + '</b><div class="swatch' + (id ? '' : ' none') + '"' +
         (id ? ' style="background:#' + hex + '"' : '') + '></div>';
+      // タップ（スマホ）やクリックで枠を選ぶ
+      d.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); CF.selectSlot(i); });
       hb.appendChild(d);
       return d;
     });

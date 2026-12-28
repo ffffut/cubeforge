@@ -137,7 +137,7 @@
   CF.updateEnv = function (dt) {
     if (!CF.realism || !CF.envCam) return;
     CF.envTimer += dt || 0;
-    if (CF.envTimer < 0.5) return;
+    if (CF.envTimer < 0.15) return;   // 鏡の景色は細かく撮り直して、向きを変えても遅れにくくする
     CF.envTimer = 0;
     const hidden = [];
     CF.chunks.forEach(function (c) { if (c.mirror && c.mirror.visible) { c.mirror.visible = false; hidden.push(c.mirror); } });

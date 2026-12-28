@@ -16,8 +16,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:#f2f4f8;
 .heart.half{background:linear-gradient(90deg,#e0484f 50%,rgba(255,255,255,.2) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .heart.empty{color:rgba(255,255,255,.2)}
 #blockname{font-size:13px;background:rgba(12,16,28,.7);padding:3px 10px;border-radius:4px;border:1px solid rgba(255,255,255,.14)}
-#hotbar{display:flex;gap:6px}
-.slot{width:50px;height:50px;background:rgba(12,16,28,.72);border:2px solid rgba(255,255,255,.18);border-radius:6px;position:relative;display:grid;place-items:center;box-sizing:border-box}
+#hotbar{display:flex;gap:6px;pointer-events:auto}
+.slot{width:50px;height:50px;background:rgba(12,16,28,.72);border:2px solid rgba(255,255,255,.18);border-radius:6px;position:relative;display:grid;place-items:center;box-sizing:border-box;cursor:pointer;touch-action:none}
 .slot.on{border-color:#ffd166}
 .slot b{position:absolute;left:5px;top:2px;font-size:11px;opacity:.75;font-weight:600}
 .swatch{width:28px;height:28px;border-radius:3px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
