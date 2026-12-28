@@ -84,6 +84,5 @@
     const cb = 0.35 + 0.65 * daylight;
     CF.clouds.material.color.setRGB(cb, cb + dusk * 0.1, cb);
     CF.cloudTex.offset.x += (dt || 0) * 0.004;
-    CF.updateEnv(dt);
   };
 })();

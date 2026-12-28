@@ -41,7 +41,7 @@ CF.blockDef = function (id) {
   }
   for (let i = 0; i < CF.customBlocks.length; i++) {
     const c = CF.customBlocks[i];
-    if (c.id === id) return { id: id, name: c.name, top: c.color, side: c.color, bottom: c.color, custom: true, mirror: !!c.mirror };
+    if (c.id === id) return { id: id, name: c.name, top: c.color, side: c.color, bottom: c.color, custom: true };
   }
   return { id: 0, name: '', top: 0, side: 0, bottom: 0, custom: false };
 };

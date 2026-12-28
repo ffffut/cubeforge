@@ -55,8 +55,6 @@
 ```js
 const glass = api.registerBlock({ key: "glass", name: "ガラス", color: 0xbfe9ff });
 api.setHotbarSlot(7, glass);
-// mirror: true にすると、リアル表現（影MOD）のときに周りの景色が映る金属のような面になる
-const mirror = api.registerBlock({ key: "mirror", name: "鏡", color: 0xdfe8ef, mirror: true });
 api.on("place", (x, y, z, id) => { if (id === glass) api.message("置きました"); });
 api.setRealism(true);                      // リアル表現を有効にする
 api.ui.overlay("map", { corner: "tr", size: 150, draw: (ctx, w, h, info) => {} });
@@ -90,8 +88,6 @@ js/      core, settings, i18n, i18n-ext, atlas, world, mesh, render, sky, sound,
 - **ドロップ（サバイバル）**：壊したブロックは小さなアイテムになって地面に落ちます。近づくと拾えて、在庫に入ります。
 - **空のホットバー（サバイバル）**：新しい世界は、ホットバーが空の状態で始まります。初めて拾ったものが空き枠に入ります。クリエイティブは従来どおりです。
 - **持ち物ボタン（スマホ）**：画面に「持ち物」ボタンを追加しました。インベントリを開けます。
-- **鏡（MOD向け）**：`registerBlock` に `mirror: true` を付けたブロックは、リアル表現のとき周りの景色を映します。フラット表示では普通の色のブロックです。
-- 鏡の反射には、この版以降のエンジンが必要です。
 - 注意：落ちているアイテムはセーブされません。読み込むと消えます。
 
 ### v1.3

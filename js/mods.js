@@ -52,8 +52,7 @@
         CF.customBlocks.push({
           id: id,
           name: String(opt.name || opt.key),
-          color: typeof opt.color === 'number' ? opt.color : 0xffffff,
-          mirror: !!opt.mirror   // 鏡のように光を映す（リアル表現のとき周りの景色が映る）
+          color: typeof opt.color === 'number' ? opt.color : 0xffffff
         });
         return id;
       },
