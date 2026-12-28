@@ -126,6 +126,9 @@
         const nb = get(wx + F.n[0], y + F.n[1], wz + F.n[2]);
         if (b === B.WATER) {
           if (nb === B.AIR) emit(T, get, wx, y, wz, fi, b, false, texOn);
+        } else if (b === B.GLASS) {
+          // ガラスは半透明なので、水と同じ描画列に入れる
+          if (nb !== B.GLASS && !CF.isOpaque(nb)) emit(T, get, wx, y, wz, fi, b, false, texOn);
         } else if (!CF.isOpaque(nb)) {
           emit(S, get, wx, y, wz, fi, b, useAO, texOn);
         }

@@ -8,7 +8,7 @@ CF.SEA = 20;         // 海面の高さ
 CF.PLAYER = { R: 0.3, HEIGHT: 1.8, EYE: 1.62 };
 CF.BLANK_TILE = 63;  // 無地（白）のタイル。MODのブロックはこれに色を掛けて描く
 
-CF.B = { AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, SAND: 4, WOOD: 5, LEAVES: 6, SNOW: 7, WATER: 8, BEDROCK: 9, PLANKS: 10, COBBLE: 11 };
+CF.B = { AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, SAND: 4, WOOD: 5, LEAVES: 6, SNOW: 7, WATER: 8, BEDROCK: 9, PLANKS: 10, COBBLE: 11, GLASS: 12, BRICK: 13 };
 
 // 組み込みブロック。id は添字と一致する
 CF.BUILTIN = [
@@ -23,7 +23,9 @@ CF.BUILTIN = [
   { key: 'water',   top: 0x2f73d6, side: 0x2f73d6, bottom: 0x2f73d6 },
   { key: 'bedrock', top: 0x3b3d40, side: 0x3b3d40, bottom: 0x3b3d40 },
   { key: 'planks',  top: 0xc08f55, side: 0xb07f48, bottom: 0xc08f55 },
-  { key: 'cobble',  top: 0x6b6e74, side: 0x62656b, bottom: 0x6b6e74 }
+  { key: 'cobble',  top: 0x6b6e74, side: 0x62656b, bottom: 0x6b6e74 },
+  { key: 'glass',   top: 0xbfe9ff, side: 0xbfe9ff, bottom: 0xbfe9ff },
+  { key: 'brick',   top: 0x9b4f3a, side: 0x9b4f3a, bottom: 0x9b4f3a }
 ];
 
 // MODが登録したブロック { id, name, color }
@@ -83,5 +85,5 @@ CF.noise3 = function (x, y, z, s) {
 };
 
 CF.tileOf = (id, kind) => (id - 1) * 3 + kind; // kind: 0=上 1=側 2=底
-CF.isOpaque = b => b !== CF.B.AIR && b !== CF.B.WATER && b !== CF.B.LEAVES;
+CF.isOpaque = b => b !== CF.B.AIR && b !== CF.B.WATER && b !== CF.B.LEAVES && b !== CF.B.GLASS;
 CF.isSolid = b => b !== CF.B.AIR && b !== CF.B.WATER;

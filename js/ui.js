@@ -383,7 +383,46 @@
     buildInventory();
   };
 
+  // ---------- クラフト（サバイバルで材料を使って作る。オリジナルのレシピ） ----------
+  // inputs / output は [ブロックID, 個数] の組
+  const RECIPES = [
+    { inputs: [[5, 1]], output: [10, 4] },   // 原木 → 板材 ×4
+    { inputs: [[4, 4]], output: [12, 1] },   // 砂 ×4 → ガラス
+    { inputs: [[3, 4]], output: [13, 4] }    // 石 ×4 → 石レンガ ×4
+  ];
+
+  function recipeText(list) {
+    return list.map(function (p) { return CF.blockDef(p[0]).name + ' ×' + p[1]; }).join(' + ');
+  }
+
+  CF.craft = function (r) {
+    if (CF.settings.mode !== 'survival') { CF.toast(CF.t('msg.craftCreative')); return; }
+    const ok = r.inputs.every(function (p) { return (CF.inv[p[0]] || 0) >= p[1]; });
+    if (!ok) { CF.toast(CF.t('msg.noIngredients')); return; }
+    r.inputs.forEach(function (p) { CF.inv[p[0]] = (CF.inv[p[0]] || 0) - p[1]; });
+    CF.inv[r.output[0]] = (CF.inv[r.output[0]] || 0) + r.output[1];
+    CF.updateBlockName();
+    buildInventory();
+    CF.toast(CF.t('msg.crafted'));
+  };
+
+  function buildRecipes() {
+    const box = $('inv-recipes');
+    box.innerHTML = '';
+    const h = el('div', 'group');
+    h.textContent = CF.t('ui.recipes');
+    box.appendChild(h);
+    RECIPES.forEach(function (r) {
+      const b = el('button', 'recipe');
+      b.textContent = recipeText(r.inputs) + '  →  ' + recipeText([r.output]);
+      b.disabled = CF.settings.mode !== 'survival';
+      b.addEventListener('click', function () { CF.craft(r); });
+      box.appendChild(b);
+    });
+  }
+
   function buildInventory() {
+    buildRecipes();
     const survival = CF.settings.mode === 'survival';
     const grid = $('inv-grid');
     grid.innerHTML = '';

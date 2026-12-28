@@ -19,7 +19,9 @@
       'key.inventory': 'インベントリ', 'ui.inventory': 'インベントリ',
       'ui.invHint': 'ブロックを押すと、選択中のホットバー枠に入ります。サバイバルでは、壊して集めたブロックだけ置けます。',
       'msg.noItem': 'このブロックの在庫がありません（壊して集めてください）',
-      'ui.sampleMap': 'サンプル：地図MOD', 'ui.keyboard': 'キーボード', 'mod.mapName': '地図（ミニマップ）'
+      'ui.sampleMap': 'サンプル：地図MOD', 'ui.keyboard': 'キーボード', 'mod.mapName': '地図（ミニマップ）',
+      'ui.recipes': 'クラフト', 'msg.crafted': 'クラフトしました', 'msg.noIngredients': '材料が足りません',
+      'msg.craftCreative': 'クリエイティブでは材料は不要です', 'block.glass': 'ガラス', 'block.brick': '石レンガ'
     },
     en: {
       'ui.controls': 'Controls', 'ui.resetKeys': 'Reset keys', 'ui.pressKey': 'Press a key (Esc to cancel)',
@@ -38,7 +40,9 @@
       'key.inventory': 'Inventory', 'ui.inventory': 'Inventory',
       'ui.invHint': 'Click a block to put it in the selected hotbar slot. In survival you can only place blocks you have collected.',
       'msg.noItem': 'You have none of this block (break blocks to collect them)',
-      'ui.sampleMap': 'Sample: Map mod', 'ui.keyboard': 'Keyboard', 'mod.mapName': 'Map (minimap)'
+      'ui.sampleMap': 'Sample: Map mod', 'ui.keyboard': 'Keyboard', 'mod.mapName': 'Map (minimap)',
+      'ui.recipes': 'Crafting', 'msg.crafted': 'Crafted', 'msg.noIngredients': 'Not enough ingredients',
+      'msg.craftCreative': 'Crafting is not needed in creative', 'block.glass': 'Glass', 'block.brick': 'Stone brick'
     }
   };
 

@@ -92,6 +92,10 @@ button.wide{width:100%;margin-top:10px}
 .invitem .invname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .invitem .invcnt{font-variant-numeric:tabular-nums;font-size:12px;opacity:.8}
 .invitem.empty{opacity:.45}
+.invrec{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.invrec .group{margin:0 0 2px}
+.recipe{text-align:left;font-size:13px;padding:8px 10px}
+.recipe:disabled{opacity:.45;cursor:default}
 
 /* ---------- Overlays (map etc.) ---------- */
 #overlays{position:fixed;inset:0;pointer-events:none}

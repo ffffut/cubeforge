@@ -63,6 +63,16 @@
         const tint = CF.hash3(cx, row, t, 9);
         return mix(0x5c5f65, 0x858a90, tint * 0.8 + f * 0.2);
       }
+      case 12: { // ガラス：縁を濃く、中は明るく
+        if (x < 2 || y < 2 || x > 29 || y > 29) return [0x6fb4d4, 0x6fb4d4, 0x6fb4d4];
+        return mix(0xe6f7ff, 0xbfe9ff, f * 0.4);
+      }
+      case 13: { // 石レンガ：段ごとにずらした目地
+        const row = Math.floor(y / 8);
+        const off = (row % 2) * 8;
+        if (y % 8 === 0 || (x + off) % 16 === 0) return [0x8a8a86, 0x8a8a86, 0x8a8a86];
+        return mix(0x9b4f3a, 0xb8664a, f * 0.5 + CF.hash3(Math.floor((x + off) / 16), row, t, 13) * 0.3);
+      }
     }
     return [255, 255, 255];
   }
@@ -80,7 +90,7 @@
     const stride = COLS * T * 4;
 
     for (let kind = 0; kind < 3; kind++) {
-      for (let id = 1; id <= 11; id++) {
+      for (let id = 1; id <= 13; id++) {
         const t = CF.tileOf(id, kind);
         const ox = (t % COLS) * T, oy = Math.floor(t / COLS) * T;
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {

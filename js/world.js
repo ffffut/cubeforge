@@ -36,8 +36,10 @@
       hs[lx + lz * CS] = ht;
       const beach = ht <= CF.SEA + 1;
       const cold = ht >= 29;
-      const top = beach ? B.SAND : (cold ? B.SNOW : B.GRASS);
-      const sub = beach ? B.SAND : B.DIRT;
+      // 砂漠：低めの平地に広がる。木は生えない
+      const desert = !beach && !cold && CF.noise2(wx / 70, wz / 70, 60) > 0.62;
+      const top = (beach || desert) ? B.SAND : (cold ? B.SNOW : B.GRASS);
+      const sub = (beach || desert) ? B.SAND : B.DIRT;
       for (let y = 0; y < ht; y++) {
         let b;
         if (y === 0) b = B.BEDROCK;
@@ -60,7 +62,9 @@
       const ht = hs[lx + lz * CS];
       if (ht <= CF.SEA + 1 || ht >= 29) continue;
       if (d[lx + CS * (lz + CS * (ht - 1))] !== B.GRASS) continue;
-      if (CF.hash3(wx, 3, wz, 9) < 0.982) continue;
+      // 森の部分は木が多い
+      const forest = CF.noise2(wx / 50, wz / 50, 80) > 0.5;
+      if (CF.hash3(wx, 3, wz, 9) < (forest ? 0.94 : 0.982)) continue;
       const th = 4 + Math.floor(CF.hash3(wx, 4, wz, 10) * 2);
       for (let k = 0; k < th; k++) d[lx + CS * (lz + CS * (ht + k))] = B.WOOD;
       const cy = ht + th - 1;
