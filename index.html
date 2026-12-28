@@ -1,0 +1,117 @@
+<title>Cubeforge</title>
+<meta name="claude:search" content="オリジナルのボクセル型サンドボックスゲーム。ブロックを掘って積み上げ、無限に続く地形を探検する。サバイバルとクリエイティブのモード、効果音、キーボード・コントローラー・スマホ操作に対応。影などリアル表現はMODで有効になり、JavaScript・TypeScript・JSON・XMLのMODを読み込める。Minecraft風だが独自の作品。">
+<link rel="stylesheet" href="css/style.css">
+
+<canvas id="view"></canvas>
+<div id="overlays"></div>
+<div id="toast"></div>
+
+<div id="hud">
+  <div id="crosshair"></div>
+  <div id="info"></div>
+  <div id="fps" hidden></div>
+  <div id="hearts" hidden></div>
+  <div id="blockname"></div>
+  <div id="hotbar"></div>
+</div>
+
+<div id="touch" hidden>
+  <div id="look-zone"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="touch-buttons">
+    <button class="tbtn" id="btn-menu" data-i18n="ui.tMenu"></button>
+    <button class="tbtn" id="btn-break" data-i18n="ui.tBreak"></button>
+    <button class="tbtn" id="btn-place" data-i18n="ui.tPlace"></button>
+    <button class="tbtn" id="btn-down" data-i18n="key.descend" hidden></button>
+    <button class="tbtn big" id="btn-jump" data-i18n="ui.tJump"></button>
+  </div>
+</div>
+
+<div id="inventory" hidden>
+  <div class="panel">
+    <h2 data-i18n="ui.inventory"></h2>
+    <p class="small" data-i18n="ui.invHint"></p>
+    <div id="inv-hotbar" class="invhot"></div>
+    <div id="inv-grid" class="invgrid"></div>
+    <div class="btns">
+      <button id="b-inv-close" class="primary" data-i18n="ui.back"></button>
+    </div>
+  </div>
+</div>
+
+<div id="menu">
+  <div class="panel" id="menu-main">
+    <h1>Cubeforge <small class="ver">v1.1</small></h1>
+    <p class="lead" data-i18n="ui.lead"></p>
+    <div class="btns">
+      <button id="b-start" class="primary" data-i18n="ui.start"></button>
+      <button id="b-settings" data-i18n="ui.settings"></button>
+      <button id="b-controls" data-i18n="ui.controls"></button>
+      <button id="b-mods" data-i18n="ui.mods"></button>
+      <button id="b-save" data-i18n="ui.save"></button>
+      <button id="b-load" data-i18n="ui.load"></button>
+      <button id="b-new" data-i18n="ui.new"></button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <ul class="help">
+      <li data-i18n="ui.help1"></li>
+      <li data-i18n="ui.help2"></li>
+      <li data-i18n="ui.help3"></li>
+    </ul>
+  </div>
+
+  <div class="panel" id="menu-settings" hidden>
+    <h2 data-i18n="ui.settingsTitle"></h2>
+    <div id="settings-list"></div>
+    <div class="btns">
+      <button id="b-back" class="primary" data-i18n="ui.back"></button>
+      <button id="b-reset" data-i18n="ui.reset"></button>
+    </div>
+  </div>
+
+  <div class="panel" id="menu-controls" hidden>
+    <h2 data-i18n="ui.controls"></h2>
+    <div class="group" data-i18n="ui.keyboard"></div>
+    <div id="controls-list"></div>
+    <button id="b-keyreset" class="wide" data-i18n="ui.resetKeys"></button>
+    <div class="group" data-i18n="ui.padTitle"></div>
+    <p class="warn" id="pad-map"></p>
+    <div class="btns">
+      <button id="b-controls-back" class="primary" data-i18n="ui.back"></button>
+    </div>
+  </div>
+
+  <div class="panel" id="menu-mods" hidden>
+    <h2 data-i18n="ui.modsTitle"></h2>
+    <p class="warn" data-i18n="ui.modWarn"></p>
+    <p class="small" data-i18n="ui.modFormats"></p>
+    <div id="mods-list"></div>
+    <div class="btns">
+      <button id="b-modadd" data-i18n="ui.modAdd"></button>
+      <button id="b-sample-realism" data-i18n="ui.sampleRealism"></button>
+      <button id="b-sample-json" data-i18n="ui.sampleJson"></button>
+      <button id="b-sample-xml" data-i18n="ui.sampleXml"></button>
+      <button id="b-sample-ts" data-i18n="ui.sampleTs"></button>
+      <button id="b-sample-map" data-i18n="ui.sampleMap"></button>
+      <button id="b-modback" class="primary" data-i18n="ui.back"></button>
+    </div>
+    <input type="file" id="mod-file" accept=".js,.ts,.json,.xml,text/javascript,application/json,text/xml" hidden>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n-ext.js"></script>
+<script src="js/atlas.js"></script>
+<script src="js/world.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/render.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/player.js"></script>
+<script src="js/input.js"></script>
+<script src="js/mods.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>

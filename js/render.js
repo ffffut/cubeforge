@@ -1,0 +1,110 @@
+// 描画の初期化：レンダラ、カメラ、光、マテリアル、霧。リアル表現は MOD（api.setRealism）で有効になる
+(function () {
+  const CF = window.CF;
+
+  CF.realism = false;   // 既定はフラットな表示。リアル表現MODが有効にすると true
+
+  // 現在の表示オプション。リアル表現がオフのときは テクスチャ・AO・影 を使わない
+  CF.fx = function () {
+    if (!CF.realism) return { texture: !!CF.settings.texture, ao: false, shadows: 'off' };
+    return { texture: !!CF.settings.texture, ao: !!CF.settings.ao, shadows: CF.settings.shadows };
+  };
+
+  function makeTex(canvas, nearest) {
+    const t = new THREE.CanvasTexture(canvas);
+    t.magFilter = nearest ? THREE.NearestFilter : THREE.LinearFilter;
+    t.minFilter = nearest ? THREE.NearestFilter : THREE.LinearFilter;
+    t.generateMipmaps = false;
+    return t;
+  }
+
+  CF.init3D = function (canvas) {
+    const r = (CF.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true }));
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    r.setSize(window.innerWidth, window.innerHeight, false);
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    CF.scene = new THREE.Scene();
+    CF.scene.background = new THREE.Color(0x87caff);
+    CF.scene.fog = new THREE.Fog(0x87caff, 40, 80);
+
+    CF.camera = new THREE.PerspectiveCamera(CF.settings.fov, window.innerWidth / window.innerHeight, 0.1, 400);
+    CF.camera.rotation.order = 'YXZ';
+
+    CF.ambient = new THREE.HemisphereLight(0xbfd8ff, 0x3a2d20, 0.5);
+    CF.sun = new THREE.DirectionalLight(0xffffff, 0.9);
+    CF.scene.add(CF.ambient, CF.sun, CF.sun.target);
+
+    const sc = CF.sun.shadow.camera;
+    sc.left = -48; sc.right = 48; sc.top = 48; sc.bottom = -48; sc.near = 1; sc.far = 300;
+    sc.updateProjectionMatrix();
+    CF.sun.shadow.bias = -0.0006;
+    CF.sun.shadow.normalBias = 0.04;
+
+    CF.atlasPixel = makeTex(CF.buildAtlas(16), true);
+    CF.atlasReal = makeTex(CF.buildAtlas(64), false);
+
+    CF.solidMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    CF.waterMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.72, depthWrite: false });
+
+    CF.highlight = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.01, 1.01, 1.01)),
+      new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55 })
+    );
+    CF.highlight.visible = false;
+    CF.scene.add(CF.highlight);
+
+    CF.applyMaterials();
+    CF.applyShadows();
+    CF.applyFog();
+
+    window.addEventListener('resize', function () {
+      CF.camera.aspect = window.innerWidth / window.innerHeight;
+      CF.camera.updateProjectionMatrix();
+      r.setSize(window.innerWidth, window.innerHeight, false);
+    });
+  };
+
+  CF.applyMaterials = function () {
+    const f = CF.fx();
+    const map = f.texture ? (CF.realism ? CF.atlasReal : CF.atlasPixel) : null;
+    CF.solidMat.map = map; CF.solidMat.needsUpdate = true;
+    CF.waterMat.map = map; CF.waterMat.needsUpdate = true;
+  };
+
+  CF.applyShadows = function () {
+    const mode = CF.fx().shadows;
+    const size = { off: 0, low: 1024, high: 2048 }[mode] || 0;
+    CF.renderer.shadowMap.enabled = size > 0;
+    CF.sun.castShadow = size > 0;
+    if (size > 0 && CF.sun.shadow.mapSize.x !== size) {
+      CF.sun.shadow.mapSize.set(size, size);
+      if (CF.sun.shadow.map) { CF.sun.shadow.map.dispose(); CF.sun.shadow.map = null; }
+    }
+    CF.chunks.forEach(function (c) {
+      if (c.solid) { c.solid.castShadow = size > 0; c.solid.receiveShadow = size > 0; }
+      if (c.water) c.water.receiveShadow = size > 0;
+    });
+    CF.solidMat.needsUpdate = true;
+    CF.waterMat.needsUpdate = true;
+  };
+
+  // リアル表現のオン・オフ（MODから呼ぶ）。見た目を作り直す
+  CF.setRealism = function (on) {
+    CF.realism = !!on;
+    CF.applyMaterials();
+    CF.applyShadows();
+    CF.rebuildAll();
+  };
+
+  CF.applyFov = function () {
+    CF.camera.fov = CF.settings.fov;
+    CF.camera.updateProjectionMatrix();
+  };
+
+  CF.applyFog = function () {
+    const far = CF.settings.renderChunks * CF.CS;
+    CF.scene.fog.far = far;
+    CF.scene.fog.near = far * 0.55;
+  };
+})();
