@@ -84,7 +84,7 @@
   CF.newWorld = function () {
     CF.SEED = (Math.random() * 1e9) | 0;
     CF.inv = {};
-    CF.clearDrops();
+    CF.clearDrops(); CF.clearSplash();
     CF.applyStartHotbar();
     CF.clearWorld();
     CF.respawn();
@@ -169,7 +169,7 @@
       Object.assign(CF.player, d.player, { vy: 0, onGround: false, fall: 0 });
       CF.player.hp = typeof d.hp === 'number' ? d.hp : CF.MAX_HP;
       CF.inv = (d.inv && typeof d.inv === 'object') ? d.inv : {};
-      CF.clearDrops();
+      CF.clearDrops(); CF.clearSplash();
       if (Array.isArray(d.hotbar) && d.hotbar.length === CF.HOTBAR.length) {
         for (let i = 0; i < CF.HOTBAR.length; i++) CF.HOTBAR[i] = d.hotbar[i] | 0;
       } else {
@@ -267,6 +267,7 @@
     }
 
     CF.updateDrops(dt, p.x, p.y, p.z);
+    CF.updateSplash(dt);
     CF.updateSky(CF.phase, dt, p.x, p.z);
     CF.updateInfo(CF.phase);
     CF.drawOverlays(now, { x: p.x, y: p.y, z: p.z, yaw: p.yaw });

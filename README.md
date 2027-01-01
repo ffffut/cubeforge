@@ -106,6 +106,11 @@ js/      core, settings, i18n, i18n-ext, atlas, world, mesh, render, sky, sound,
 
 ## 変更履歴
 
+### 未リリース（次版 v1.6 予定）
+- **太陽（影MOD）**：太陽のまわりに光のにじみを出しました。
+- **水（影MOD）**：水面が波打つようにしました。
+- **水しぶき・波紋（影MOD）**：水に入ると、しぶきと波紋が出ます。
+
 ### v1.5
 - **MOD設定**：MODが作るON/OFFの設定を、設定画面の「MOD設定」に表示します。JSONの `settings` と `messages` の `when` で書けます。JS・TSでは `api.addToggle` を使います。
 - **修正**：設定画面の「音」の見出しが翻訳されず、キーのまま出ていた問題を直しました。

@@ -53,16 +53,39 @@
       specular: new THREE.Color(0.5, 0.5, 0.5), shininess: 90
     });
     CF.waterMat = CF.waterMatFlat;
+    // 水面の波：リアル表現のとき、上向きの面を時間で揺らす（頂点を動かすだけなので軽い）
+    CF.waterU = { uTime: { value: 0 } };
+    CF.waterMatReal.onBeforeCompile = function (shader) {
+      Object.assign(shader.uniforms, CF.waterU);
+      shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n' +
+        '  vec4 wpos = modelMatrix * vec4(position, 1.0);\n' +
+        '  transformed.y += step(0.5, normal.y) * (sin(uTime * 1.6 + wpos.x * 0.9) * 0.035 + sin(uTime * 1.1 + wpos.z * 1.3) * 0.028);');
+    };
 
     // 太陽の円（リアル表現のときだけ表示する。位置と色は sky.js の updateSky で決める）
     CF.sunDisc = new THREE.Mesh(
       new THREE.SphereGeometry(9, 20, 14),
       new THREE.MeshBasicMaterial({ color: 0xfff1b8, fog: false, depthWrite: false })
     );
-    CF.sunGlow = new THREE.Mesh(
-      new THREE.SphereGeometry(18, 20, 14),
-      new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.22, fog: false, depthWrite: false })
-    );
+    // 太陽のまわりの光のにじみ（中心が明るく、外へ柔らかく消える）
+    const gc = document.createElement('canvas');
+    gc.width = gc.height = 128;
+    const gx = gc.getContext('2d');
+    const grd = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grd.addColorStop(0, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.18, 'rgba(255,255,255,0.75)');
+    grd.addColorStop(0.45, 'rgba(255,255,255,0.18)');
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    gx.fillStyle = grd;
+    gx.fillRect(0, 0, 128, 128);
+    const glowTex = new THREE.CanvasTexture(gc);
+    CF.sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTex, color: 0xffe08a, transparent: true, opacity: 0.9,
+      blending: THREE.AdditiveBlending, fog: false, depthWrite: false
+    }));
+    CF.sunGlow.scale.set(150, 150, 1);
     CF.sunDisc.visible = CF.sunGlow.visible = false;
     CF.scene.add(CF.sunDisc, CF.sunGlow);
 
