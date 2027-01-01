@@ -100,16 +100,20 @@
     $('btn-down').hidden = CF.settings.mode !== 'creative';
   };
 
-  const PANELS = ['main', 'settings', 'controls', 'mods'];
+  const PANELS = ['title', 'create', 'main', 'settings', 'controls', 'mods'];
   function showPanel(which) {
     PANELS.forEach(function (p) { $('menu-' + p).hidden = p !== which; });
     if (which === 'controls') buildControls();
     if (which === 'settings') buildSettings();
   }
+  CF.showPanel = showPanel;
+  // 設定などから戻る先：ワールドを開いていれば一時停止メニュー、いなければスタート画面
+  function homePanel() { return CF.worldId ? 'main' : 'title'; }
 
   CF.setPlaying = function (v) {
     CF.state.playing = v;
     $('menu').hidden = v;
+    if (v) $('menu').classList.remove('title-mode');
     if (v) { $('inventory').hidden = true; CF.state.inv = false; }
     $('crosshair').hidden = !v || (!CF.state.locked && !CF.isTouch);
     CF.updateTouchVisibility();
@@ -489,6 +493,16 @@
     CF.updateHearts();
   };
 
+  // はじめる／遊ぶ：ポインターロックを取ってメニューを閉じる（クリックの中で呼ぶこと）
+  CF.startPlay = function () {
+    CF.unlockAudio();
+    if (CF.isTouch) { CF.setPlaying(true); return; }
+    const canvas = $('view');
+    const p = canvas.requestPointerLock && canvas.requestPointerLock();
+    if (p && p.catch) p.catch(function () { CF.setPlaying(true); });
+    else if (!p) CF.setPlaying(true);
+  };
+
   // ---------- 初期化 ----------
   CF.initUI = function () {
     CF.buildHotbar();
@@ -498,23 +512,14 @@
     $('fps').hidden = !CF.settings.showFps;
     CF.updateTouchVisibility();
 
-    $('b-start').addEventListener('click', function () {
-      CF.unlockAudio();
-      if (CF.isTouch) { CF.setPlaying(true); return; }
-      const canvas = $('view');
-      const p = canvas.requestPointerLock && canvas.requestPointerLock();
-      if (p && p.catch) p.catch(function () { CF.setPlaying(true); });
-      else if (!p) CF.setPlaying(true);
-    });
+    $('b-start').addEventListener('click', function () { CF.startPlay(); });
     $('b-settings').addEventListener('click', function () { showPanel('settings'); });
     $('b-controls').addEventListener('click', function () { showPanel('controls'); });
     $('b-mods').addEventListener('click', function () { showPanel('mods'); });
-    $('b-back').addEventListener('click', function () { showPanel('main'); });
-    $('b-controls-back').addEventListener('click', function () { showPanel('main'); });
-    $('b-modback').addEventListener('click', function () { showPanel('main'); });
+    $('b-back').addEventListener('click', function () { showPanel(homePanel()); });
+    $('b-controls-back').addEventListener('click', function () { showPanel(homePanel()); });
+    $('b-modback').addEventListener('click', function () { showPanel(homePanel()); });
     $('b-save').addEventListener('click', function () { CF.saveWorld(); });
-    $('b-load').addEventListener('click', function () { CF.loadWorld(false); });
-    $('b-new').addEventListener('click', function () { CF.newWorld(); });
     $('b-reset').addEventListener('click', function () {
       CF.resetSettings();
       buildSettings();

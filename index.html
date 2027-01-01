@@ -42,8 +42,35 @@
 </div>
 
 <div id="menu">
-  <div class="panel" id="menu-main">
-    <h1>Cubeforge <small class="ver">v1.6</small></h1>
+  <div class="panel" id="menu-title" hidden>
+    <h1>Cubeforge <small class="ver">V1.7</small></h1>
+    <p class="lead" data-wi="title.lead"></p>
+    <div id="world-list" class="wlist"></div>
+    <div class="btns">
+      <button id="b-world-new" class="primary" data-wi="title.new"></button>
+      <button id="b-title-settings" data-i18n="ui.settings"></button>
+      <button id="b-title-controls" data-i18n="ui.controls"></button>
+      <button id="b-title-mods" data-i18n="ui.mods"></button>
+    </div>
+  </div>
+
+  <div class="panel" id="menu-create" hidden>
+    <h2 data-wi="create.title"></h2>
+    <label class="field"><span data-wi="create.name"></span><input id="create-name" type="text" maxlength="24"></label>
+    <label class="field"><span data-wi="create.seed"></span><input id="create-seed" type="text" maxlength="16" autocomplete="off"></label>
+    <label class="field"><span data-wi="create.mode"></span><select id="create-mode"></select></label>
+    <label class="field"><span data-wi="create.version"></span><select id="create-version"></select></label>
+    <p class="small" id="create-version-note"></p>
+    <div class="group" data-wi="create.mods"></div>
+    <div id="create-mods" class="mods-pick"></div>
+    <div class="btns">
+      <button id="b-create" class="primary" data-wi="create.go"></button>
+      <button id="b-create-back" data-wi="create.back"></button>
+    </div>
+  </div>
+
+  <div class="panel" id="menu-main" hidden>
+    <h1>Cubeforge <small class="ver">V1.7</small></h1>
     <p class="lead" data-i18n="ui.lead"></p>
     <div class="btns">
       <button id="b-start" class="primary" data-i18n="ui.start"></button>
@@ -51,8 +78,7 @@
       <button id="b-controls" data-i18n="ui.controls"></button>
       <button id="b-mods" data-i18n="ui.mods"></button>
       <button id="b-save" data-i18n="ui.save"></button>
-      <button id="b-load" data-i18n="ui.load"></button>
-      <button id="b-new" data-i18n="ui.new"></button>
+      <button id="b-title" data-wi="title.toTitle"></button>
     </div>
     <p class="msg" id="msg"></p>
     <ul class="help">
@@ -118,4 +144,5 @@
 <script src="js/ui.js"></script>
 <script src="js/drops.js"></script>
 <script src="js/splash.js"></script>
+<script src="js/worlds.js"></script>
 <script src="js/main.js"></script>

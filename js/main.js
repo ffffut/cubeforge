@@ -2,7 +2,8 @@
 (function () {
   const CF = window.CF;
   const CS = CF.CS;
-  const SAVE_KEY = 'cubeforge.world';
+  // ワールドごとの保存先（ワールド一覧は worlds.js が管理）
+  CF.worldKey = function () { return CF.worldId ? 'cubeforge.w.' + CF.worldId : null; };
 
   CF.isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   CF.phase = 0.3;   // 朝から始める（0 = 真夜中、0.5 = 正午）
@@ -123,12 +124,14 @@
   }
 
   CF.saveWorld = function () {
+    const key = CF.worldKey();
+    if (!key) return;
     try {
       const edits = {};
       CF.edits.forEach(function (data, k) { edits[k] = rleEncode(data); });
       CF.chunks.forEach(function (c) { if (c.modified) edits[CF.key(c.cx, c.cz)] = rleEncode(c.data); });
       const p = CF.player;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
+      localStorage.setItem(key, JSON.stringify({
         v: 3,
         seed: CF.SEED,
         mode: CF.settings.mode,
@@ -138,6 +141,7 @@
         player: { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch },
         edits: edits
       }));
+      if (CF.touchWorld) CF.touchWorld();
       CF.message(CF.t('msg.saved'));
     } catch (e) {
       CF.message(CF.t('msg.saveFail'));
@@ -147,8 +151,10 @@
   // silent=true は起動時の自動読み込み（保存がなければ何もしない）
   CF.loadWorld = function (silent) {
     let d = null;
+    const key = CF.worldKey();
+    if (!key) return false;
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(key);
       if (raw) d = JSON.parse(raw);
     } catch (e) { d = null; }
     if (!d) {
@@ -194,11 +200,12 @@
   CF.initMods();
   CF.initUI();
   CF.reloadMods();
+  CF.initWorlds();
 
-  if (!CF.loadWorld(true)) { CF.respawn(); CF.applyStartHotbar(); }
+  // 起動時はスタート画面（ワールドを選ぶ）から。背景用に仮の地形を出しておく
+  CF.respawn(); CF.applyStartHotbar();
   CF.updateChunks(CF.player.x, CF.player.z, 40, 0);
-  CF.setPlaying(false);
-  CF.openMenu();
+  CF.showTitle();
 
   // ---------- メインループ ----------
   let last = performance.now();

@@ -109,3 +109,17 @@ button.wide{width:100%;margin-top:10px}
   h1{font-size:26px}
   .btns{grid-template-columns:1fr}
 }
+
+/* ---------- スタート画面・ワールド ---------- */
+.wlist{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(255,255,255,.04)}
+.wrow .winfo{flex:1;min-width:0}
+.wrow .wname{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow .wsub{font-size:12px;opacity:.7;margin-top:2px}
+.wrow button{padding:7px 10px;font-size:13px;white-space:nowrap}
+.field{display:flex;flex-direction:column;gap:5px;margin:10px 0;font-size:13px}
+.field input,.field select{font:inherit;font-size:15px;color:#f2f4f8;background:#1a2036;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 10px;width:100%;box-sizing:border-box}
+.mods-pick{display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:14px}
+.mods-pick label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.mods-pick input{accent-color:#ffd166;width:18px;height:18px}
+#menu.title-mode{background:rgba(5,8,16,.9)}
