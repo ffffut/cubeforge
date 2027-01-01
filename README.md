@@ -106,7 +106,7 @@ js/      core, settings, i18n, i18n-ext, atlas, world, mesh, render, sky, sound,
 
 ## 変更履歴
 
-### 未リリース（次版 v1.5 予定）
+### v1.5
 - **MOD設定**：MODが作るON/OFFの設定を、設定画面の「MOD設定」に表示します。JSONの `settings` と `messages` の `when` で書けます。JS・TSでは `api.addToggle` を使います。
 - **修正**：設定画面の「音」の見出しが翻訳されず、キーのまま出ていた問題を直しました。
 
