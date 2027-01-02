@@ -38,7 +38,7 @@
 
   CF.saveMods = function () {
     writeJSON(KEY, CF.modList.map(function (m) {
-      return { id: m.id, name: m.name, type: m.type, src: m.src, js: m.js, enabled: m.enabled };
+      return { id: m.id, name: m.name, type: m.type, src: m.src, js: m.type === 'cfmc' ? '' : m.js, enabled: m.enabled };
     }));
   };
 
@@ -152,7 +152,7 @@
     CF.modList = readJSON(KEY, []).map(function (m) {
       return {
         id: m.id, name: String(m.name || 'mod'), type: m.type || 'js',
-        src: String(m.src || ''), js: String(m.js != null ? m.js : (m.src || '')),
+        src: String(m.src || ''), js: m.type === 'cfmc' ? '' : String(m.js != null ? m.js : (m.src || '')),
         enabled: m.enabled !== false, error: null
       };
     });
@@ -254,11 +254,49 @@
     return lines.join('\n');
   }
 
+  // ---------- 暗号化された MOD（.cfmc）：AES-GCM で暗号化し、base64 の文字列にする ----------
+  // 見た目を文字化けさせるための暗号。ゲームが鍵を持つため、完全に隠すものではない
+  const CFMC_HEAD = 'CFMC1';
+  const CFMC_PASS = 'cubeforge-cfmc-v1';
+  let cfmcKey = null;
+  function cfmcKeyP() {
+    if (!cfmcKey) {
+      cfmcKey = crypto.subtle.digest('SHA-256', new TextEncoder().encode(CFMC_PASS)).then(function (h) {
+        return crypto.subtle.importKey('raw', h, { name: 'AES-GCM' }, false, ['decrypt']);
+      });
+    }
+    return cfmcKey;
+  }
+  function decryptCfmc(text) {
+    const t = String(text).trim();
+    if (t.indexOf(CFMC_HEAD) !== 0) return Promise.reject(new Error('cfmc'));
+    let bytes;
+    try {
+      const bin = atob(t.slice(CFMC_HEAD.length).trim());
+      bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    } catch (e) { return Promise.reject(new Error('cfmc')); }
+    const iv = bytes.slice(0, 12), ct = bytes.slice(12);
+    return cfmcKeyP()
+      .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, k, ct); })
+      .then(function (buf) { return new TextDecoder().decode(buf); })
+      .catch(function () { throw new Error('cfmc'); });
+  }
+  // 暗号化された MOD の中身（復号した JavaScript）は、保存データに入れない。起動のたびに復号する
+  CF.loadCfmcMods = function () {
+    const list = CF.modList.filter(function (m) { return m.type === 'cfmc' && !m.js; });
+    if (!list.length) return Promise.resolve();
+    return Promise.all(list.map(function (m) {
+      return decryptCfmc(m.src).then(function (code) { m.js = code; }, function () { m.error = 'cfmc'; });
+    })).then(function () { CF.reloadMods(); });
+  };
+
   // ---------- 追加 ----------
-  // type: 'js' | 'ts' | 'json' | 'xml'。変換エラーは Promise の reject になる
+  // type: 'js' | 'ts' | 'json' | 'xml' | 'cfmc'。変換エラーは Promise の reject になる
   CF.addModSource = function (name, type, src) {
     let js;
-    if (type === 'ts') js = compileTS(src);
+    if (type === 'cfmc') js = decryptCfmc(src);
+    else if (type === 'ts') js = compileTS(src);
     else if (type === 'json') js = Promise.resolve(jsonToJS(src));
     else if (type === 'xml') js = Promise.resolve(xmlToJS(src));
     else js = Promise.resolve(src);

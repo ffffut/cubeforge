@@ -55,7 +55,7 @@
 
 ## MOD
 
-MODを画面で作るなら、[cubeforge MODCreator（CFMC）](https://github.com/ffffut/Cubeforge-MODCreator)を使えます。JSONのMODファイルを保存できます。
+MODを画面で作るなら、[cubeforge MODCreator（CFMC）](https://github.com/ffffut/Cubeforge-MODCreator)を使えます。暗号化した `.cfmc` の MOD ファイルを保存できます。
 
 
 「MOD管理」から追加します。対応形式は次のとおりです。
@@ -121,6 +121,12 @@ js/      core, settings, i18n, i18n-ext, atlas, world, mesh, render, sky, sound,
 ```
 
 ## 変更履歴
+
+### V2.8（暗号化した MOD：.cfmc）
+- **.cfmc の MOD**：MOD の中身を暗号化した `.cfmc` ファイルを読み込めるようにしました。開くと文字化けして、テキストとして読めません。「MOD管理」から、JSON などと同じように追加できます。
+- **作成ツール**：cubeforge MODCreator（CFMC）は、`.cfmc` の保存と読み込みに変わりました。JSON の保存はなくなりました。
+- **注意**：暗号化は中身を見えにくくするためのものです。ゲームが中身を読むために、鍵はゲームの中にあります。完全に秘密にすることはできません。
+- JSON・XML・JavaScript・TypeScript の MOD は、今まで通り使えます。
 
 ### V2.7（MOD作成ツール CFMC・モブの目）
 - **CFMC（MOD作成ツール）**：ブラウザで使える MOD 作成ツール「cubeforge MODCreator」を、別のリポジトリ（`Cubeforge-MODCreator`）に作りました。ブロック・ホットバー・ON/OFF の設定・メッセージを画面で作り、JSON の MOD ファイルを保存できます。読み込み直しや、形の確認（エラーの表示）もできます。

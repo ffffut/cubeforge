@@ -387,6 +387,7 @@
     if (f.endsWith('.ts')) return 'ts';
     if (f.endsWith('.json')) return 'json';
     if (f.endsWith('.xml')) return 'xml';
+    if (f.endsWith('.cfmc')) return 'cfmc';
     return 'js';
   }
 

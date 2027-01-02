@@ -182,6 +182,7 @@
   CF.initSky();
   CF.applyI18n();
   CF.initMods();
+  CF.loadCfmcMods();
   CF.initUI();
   CF.reloadMods();
   CF.initWorlds();
