@@ -17,10 +17,10 @@
       'mod.realismName': '影（リアル表現）', 'mod.xmlName': '木の箱（XML）', 'mod.jsonName': 'ガラス（JSON）', 'mod.tsName': 'ランタン（TypeScript）',
       'mod.tsMsg': 'ランタンが壊れました', 'mod.jsonMsg': 'ガラスを置きました',
       'key.inventory': 'インベントリ', 'ui.inventory': 'インベントリ',
-      'ui.invHint': 'ブロックを押すと、選択中のホットバー枠に入ります。サバイバルでは、壊して集めたブロックだけ置けます。',
+      'ui.invHint': '持ち物をクリックでつかんで、置きたいマスをクリックします。右クリックで 1 個ずつ。Shift で一括移動。サバイバルは 1 マス最大 64 個です。',
       'msg.noItem': 'このブロックの在庫がありません（壊して集めてください）',
       'ui.sampleMap': 'サンプル：地図MOD', 'ui.keyboard': 'キーボード', 'mod.mapName': '地図（ミニマップ）',
-      'ui.recipes': 'クラフト', 'msg.crafted': 'クラフトしました', 'msg.noIngredients': '材料が足りません', 'msg.noItem': '持ち物にありません', 'inv.toHot': 'ホットバーへ', 'inv.toCraft': 'クラフトへ', 'inv.craftHint': '持ち物のマスを押して材料を入れ、出力をタップ', 'msg.craftFull': 'クラフト枠がいっぱいです',
+      'ui.recipes': 'クラフト', 'msg.crafted': 'クラフトしました', 'msg.noIngredients': '材料が足りません', 'msg.noItem': '持ち物にありません', 'inv.toHot': 'ホットバーへ', 'inv.toCraft': 'クラフトへ', 'inv.shift': 'Shift：一括移動',  'inv.craftHint': '形を並べると作れます。出力をクリック（Shiftで一括）', 'msg.craftFull': 'クラフト枠がいっぱいです',
       'ui.emptySlot': '（空）', 'ui.tInv': '持ち物', 'grp.mods': 'MOD設定', 'grp.sound': '音',
       'msg.craftCreative': 'クリエイティブでは材料は不要です', 'block.glass': 'ガラス', 'block.brick': '石レンガ'
     },
@@ -39,10 +39,10 @@
       'mod.realismName': 'Shadow (realistic look)', 'mod.xmlName': 'Crate (XML)', 'mod.jsonName': 'Glass (JSON)', 'mod.tsName': 'Lantern (TypeScript)',
       'mod.tsMsg': 'The lantern broke', 'mod.jsonMsg': 'Glass placed',
       'key.inventory': 'Inventory', 'ui.inventory': 'Inventory',
-      'ui.invHint': 'Click a block to put it in the selected hotbar slot. In survival you can only place blocks you have collected.',
+      'ui.invHint': 'Click an item to pick it up, then click a slot to place it. Right-click places one. Shift moves a whole stack. In survival a slot holds up to 64.',
       'msg.noItem': 'You have none of this block (break blocks to collect them)',
       'ui.sampleMap': 'Sample: Map mod', 'ui.keyboard': 'Keyboard', 'mod.mapName': 'Map (minimap)',
-      'ui.recipes': 'Crafting', 'msg.crafted': 'Crafted', 'msg.noIngredients': 'Not enough ingredients', 'msg.noItem': 'You have none of this', 'inv.toHot': 'To hotbar', 'inv.toCraft': 'To crafting', 'inv.craftHint': 'Tap items to add them, then tap the output', 'msg.craftFull': 'Crafting grid is full',
+      'ui.recipes': 'Crafting', 'msg.crafted': 'Crafted', 'msg.noIngredients': 'Not enough ingredients', 'msg.noItem': 'You have none of this', 'inv.toHot': 'To hotbar', 'inv.toCraft': 'To crafting', 'inv.shift': 'Shift: move all', 'inv.craftHint': 'Arrange the shape, then click the output (Shift: craft all)', 'msg.craftFull': 'Crafting grid is full',
       'ui.emptySlot': '(empty)', 'ui.tInv': 'Items', 'grp.mods': 'MOD settings', 'grp.sound': 'Sound',
       'msg.craftCreative': 'Crafting is not needed in creative', 'block.glass': 'Glass', 'block.brick': 'Stone brick'
     }

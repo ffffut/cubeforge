@@ -67,10 +67,11 @@
       // 拾う（出てすぐは拾えない。プレイヤーの胸の辺りとの距離で判定）
       const ex = d.x - px, ey = (d.y + SIZE / 2) - (py + 0.8), ez = d.z - pz;
       if (d.age > 0.4 && ex * ex + ey * ey + ez * ez < PICK * PICK) {
-        CF.addItem(d.id);
-        CF.sfx('ui');
-        remove(i);
-        continue;
+        if (CF.addItem(d.id) === 0) {
+          CF.sfx('ui');
+          remove(i);
+          continue;
+        }
       }
 
       if (d.age > LIFE || d.y < 0 || Math.hypot(d.x - px, d.z - pz) > FAR) remove(i);

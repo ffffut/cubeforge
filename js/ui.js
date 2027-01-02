@@ -30,10 +30,12 @@
     hb.innerHTML = '';
     slotEls = CF.HOTBAR.map(function (id, i) {
       // サバイバルでは、持ち物が 0 になったアイテムはスロットから消す（表示も出さない）
-      if (CF.settings.mode === 'survival' && id && !(CF.inv[id] > 0)) { CF.HOTBAR[i] = 0; id = 0; }
+      if (CF.settings.mode === 'survival') CF.HOTBAR[i] = CF.stacks[i] ? CF.stacks[i].id : 0;
+      id = CF.HOTBAR[i];
       const d = el('div', 'slot');
       const hex = id ? CF.blockDef(id).top.toString(16).padStart(6, '0') : '';
-      const cnt = (id && CF.settings.mode === 'survival') ? '<span class="scnt">×' + (CF.inv[id] || 0) + '</span>' : '';
+      const st = CF.settings.mode === 'survival' ? CF.stacks[i] : null;
+      const cnt = (st && st.n > 1) ? '<span class="scnt">×' + st.n + '</span>' : '';
       d.innerHTML = '<b>' + (i + 1) + '</b><div class="swatch' + (id ? '' : ' none') + '"' +
         (id ? ' style="background:#' + hex + '"' : '') + '></div>' + cnt;
       // タップ（スマホ）やクリックで枠を選ぶ
@@ -56,7 +58,7 @@
   CF.updateBlockName = function () {
     const id = CF.HOTBAR[CF.state.slot];
     if (!id) { $('blockname').textContent = CF.t('ui.emptySlot'); return; }
-    const cnt = CF.settings.mode === 'survival' ? ' ×' + (CF.inv[id] || 0) : '';
+    const cnt = CF.settings.mode === 'survival' ? ' ×' + CF.countOf(id) : '';
     $('blockname').textContent = CF.blockDef(id).name + cnt;
   };
 
@@ -413,205 +415,8 @@
     CF.state.inv = true;
     $('menu').hidden = true;
     $('inventory').hidden = false;
-    invPage = 0;
-    buildInventory();
+    CF.buildInventory();
   };
-
-  // ---------- 持ち物画面（マイクラ風：持ち物 9×3・下段のホットバー 9・2×2 のクラフト） ----------
-  // クラフトのレシピ：inputs / output は [ブロックID, 個数] の組。材料は並びに関係なく、数が合えば作れる
-  const RECIPES = [
-    { inputs: [[5, 1]], output: [10, 4] },   // 原木 → 板材 ×4
-    { inputs: [[4, 4]], output: [12, 1] },   // 砂 ×4 → ガラス
-    { inputs: [[3, 4]], output: [13, 4] }    // 石 ×4 → 石レンガ ×4
-  ];
-  const INV_PER_PAGE = 27;
-  const CRAFT_SLOTS = 4;
-  let invPage = 0;
-  let invMode = 'hot';                          // 'hot'：ホットバーへ入れる ／ 'craft'：クラフトへ入れる
-  const craftGrid = [null, null, null, null];   // { id, n } か null
-
-  function recipeText(list) {
-    return list.map(function (p) { return CF.blockDef(p[0]).name + ' ×' + p[1]; }).join(' + ');
-  }
-
-  function swatchOf(d) {
-    const sw = el('span', 'swatch');
-    sw.style.background = '#' + d.top.toString(16).padStart(6, '0');
-    return sw;
-  }
-
-  // 今のクラフト枠で作れるレシピ（材料の種類と数が完全に一致するもの）
-  function matchRecipe() {
-    const c = {};
-    let total = 0;
-    craftGrid.forEach(function (s) { if (s) { c[s.id] = (c[s.id] || 0) + s.n; total += s.n; } });
-    if (total === 0) return null;
-    for (let k = 0; k < RECIPES.length; k++) {
-      const r = RECIPES[k];
-      const need = r.inputs.reduce(function (a, p) { return a + p[1]; }, 0);
-      if (need !== total) continue;
-      if (r.inputs.every(function (p) { return (c[p[0]] || 0) === p[1]; })) return r;
-    }
-    return null;
-  }
-
-  function refreshInventoryViews() {
-    CF.refreshHotbar();
-    CF.updateBlockName();
-    buildInventory();
-  }
-
-  // 持ち物から 1 つ、クラフト枠へ
-  function craftAdd(id) {
-    if (CF.settings.mode !== 'survival') { CF.toast(CF.t('msg.craftCreative')); return; }
-    if (!(CF.inv[id] > 0)) { CF.toast(CF.t('msg.noItem')); return; }
-    let i = -1;
-    for (let k = 0; k < CRAFT_SLOTS; k++) if (craftGrid[k] && craftGrid[k].id === id) { i = k; break; }
-    if (i < 0) for (let k = 0; k < CRAFT_SLOTS; k++) if (!craftGrid[k]) { i = k; break; }
-    if (i < 0) { CF.toast(CF.t('msg.craftFull')); return; }
-    CF.inv[id] -= 1;
-    craftGrid[i] = craftGrid[i] ? { id: id, n: craftGrid[i].n + 1 } : { id: id, n: 1 };
-    refreshInventoryViews();
-  }
-
-  // クラフト枠から 1 つ、持ち物へ戻す
-  function craftRemove(i) {
-    const s = craftGrid[i];
-    if (!s) return;
-    CF.inv[s.id] = (CF.inv[s.id] || 0) + 1;
-    craftGrid[i] = s.n > 1 ? { id: s.id, n: s.n - 1 } : null;
-    refreshInventoryViews();
-  }
-
-  // 持ち物画面を閉じるとき：クラフト枠の物は持ち物へ戻す
-  CF.craftReturn = function () {
-    craftGrid.forEach(function (s, i) {
-      if (s) { CF.inv[s.id] = (CF.inv[s.id] || 0) + s.n; craftGrid[i] = null; }
-    });
-  };
-
-  // 出力をタップ：材料を使って作る（作った物は持ち物へ）
-  function craftOutput() {
-    const r = matchRecipe();
-    if (!r) return;
-    for (let k = 0; k < CRAFT_SLOTS; k++) craftGrid[k] = null;
-    CF.inv[r.output[0]] = (CF.inv[r.output[0]] || 0) + r.output[1];
-    CF.toast(CF.t('msg.crafted'));
-    refreshInventoryViews();
-  }
-
-  function buildRecipes() {
-    const box = $('inv-recipes');
-    box.innerHTML = '';
-    const h = el('div', 'group');
-    h.textContent = CF.t('ui.recipes');
-    box.appendChild(h);
-    RECIPES.forEach(function (r) {
-      const line = el('div', 'recipe-line');
-      line.textContent = recipeText(r.inputs) + ' → ' + recipeText([r.output]);
-      box.appendChild(line);
-    });
-    const hint = el('div', 'recipe-line');
-    hint.textContent = CF.t('inv.craftHint');
-    box.appendChild(hint);
-  }
-
-  // 持ち物のマスを押したとき：クラフトモードならクラフト枠へ、そうでなければ選んでいるホットバー枠へ
-  function onMainClick(id) {
-    if (invMode === 'craft') { craftAdd(id); return; }
-    const survival = CF.settings.mode === 'survival';
-    if (survival && !(CF.inv[id] > 0)) { CF.toast(CF.t('msg.noItem')); return; }
-    CF.HOTBAR[CF.state.slot] = id;
-    CF.refreshHotbar();
-    buildInventory();
-  }
-
-  function buildInventory() {
-    const survival = CF.settings.mode === 'survival';
-    buildRecipes();
-
-    // 持ち物：9 列 × 3 行（1ページ27マス。多いときは前後のページへ）
-    const grid = $('inv-grid');
-    grid.innerHTML = '';
-    const all = CF.allItems();
-    const pages = Math.max(1, Math.ceil(all.length / INV_PER_PAGE));
-    invPage = Math.min(Math.max(0, invPage), pages - 1);
-    const shown = all.slice(invPage * INV_PER_PAGE, invPage * INV_PER_PAGE + INV_PER_PAGE);
-    for (let k = 0; k < INV_PER_PAGE; k++) {
-      const id = shown[k];
-      const b = el('button', 'iv-slot' + (id ? '' : ' none'));
-      if (id) {
-        const d = CF.blockDef(id);
-        const have = CF.inv[id] || 0;
-        b.title = d.name;
-        if (survival && have <= 0) b.classList.add('empty');
-        b.appendChild(swatchOf(d));
-        const cn = el('span', 'scnt');
-        cn.textContent = survival ? '×' + have : '∞';
-        b.appendChild(cn);
-        b.addEventListener('click', function () { onMainClick(id); });
-      }
-      grid.appendChild(b);
-    }
-    $('inv-page').textContent = (invPage + 1) + ' / ' + pages;
-    $('b-inv-prev').disabled = invPage <= 0;
-    $('b-inv-next').disabled = invPage >= pages - 1;
-    $('inv-nav').hidden = pages <= 1;
-
-    // 持ち物の入れ先の切り替え
-    $('m-hot').classList.toggle('on', invMode === 'hot');
-    $('m-craft').classList.toggle('on', invMode === 'craft');
-
-    // クラフト 2×2 と出力
-    const cg = $('craft-grid');
-    cg.innerHTML = '';
-    craftGrid.forEach(function (s, i) {
-      const b = el('button', 'iv-slot' + (s ? '' : ' none'));
-      if (s) {
-        b.title = CF.blockDef(s.id).name;
-        b.appendChild(swatchOf(CF.blockDef(s.id)));
-        const cn = el('span', 'scnt');
-        cn.textContent = '×' + s.n;
-        b.appendChild(cn);
-      }
-      b.addEventListener('click', function () { craftRemove(i); });
-      cg.appendChild(b);
-    });
-    const r = matchRecipe();
-    const out = $('craft-out');
-    out.innerHTML = '';
-    const ob = el('button', 'iv-slot' + (r ? '' : ' none'));
-    if (r) {
-      ob.title = CF.blockDef(r.output[0]).name;
-      ob.appendChild(swatchOf(CF.blockDef(r.output[0])));
-      const cn = el('span', 'scnt');
-      cn.textContent = '×' + r.output[1];
-      ob.appendChild(cn);
-      ob.addEventListener('click', craftOutput);
-    }
-    out.appendChild(ob);
-
-    // 下段：ホットバー 9 マス（押すと、その枠を選ぶ）
-    const hb = $('inv-hotbar');
-    hb.innerHTML = '';
-    CF.HOTBAR.forEach(function (id, i) {
-      const b = el('button', 'iv-slot' + (i === CF.state.slot ? ' on' : '') + (id ? '' : ' none'));
-      const num = el('b', '');
-      num.textContent = i + 1;
-      b.appendChild(num);
-      if (id) {
-        b.title = CF.blockDef(id).name;
-        b.appendChild(swatchOf(CF.blockDef(id)));
-        if (survival) {
-          const cn = el('span', 'scnt');
-          cn.textContent = '×' + (CF.inv[id] || 0);
-          b.appendChild(cn);
-        }
-      }
-      b.addEventListener('click', function () { CF.selectSlot(i); buildInventory(); });
-      hb.appendChild(b);
-    });
-  }
 
   // ---------- 全体の再描画（言語変更など） ----------
   CF.refreshAllUI = function () {
@@ -674,10 +479,6 @@
     $('b-sample-ts').addEventListener('click', function () { sample('ts'); });
     $('b-sample-map').addEventListener('click', function () { sample('map'); });
     $('b-inv-close').addEventListener('click', function () { CF.craftReturn(); CF.resumePlay(); });
-    $('m-hot').addEventListener('click', function () { invMode = 'hot'; buildInventory(); });
-    $('m-craft').addEventListener('click', function () { invMode = 'craft'; buildInventory(); });
-    $('b-inv-prev').addEventListener('click', function () { invPage--; buildInventory(); });
-    $('b-inv-next').addEventListener('click', function () { invPage++; buildInventory(); });
     function sample(key) {
       CF.addSample(key).then(function (m) {
         buildMods();

@@ -31,7 +31,7 @@
 <div id="inventory" hidden>
   <div class="panel inv-panel">
     <h2 data-i18n="ui.inventory"></h2>
-    <div class="inv-top">
+    <div id="inv-top" class="inv-top">
       <div id="inv-recipes" class="inv-hint"></div>
       <div class="inv-craft">
         <div class="craft-row">
@@ -41,10 +41,7 @@
         </div>
       </div>
     </div>
-    <div class="seg">
-      <button id="m-hot" class="on" data-i18n="inv.toHot"></button>
-      <button id="m-craft" data-i18n="inv.toCraft"></button>
-    </div>
+    <div class="inv-bar"><button id="inv-shift" class="tog" data-i18n="inv.shift"></button></div>
     <div id="inv-grid" class="iv-grid"></div>
     <div id="inv-nav" class="invnav">
       <button id="b-inv-prev">‹</button>
@@ -57,11 +54,12 @@
       <button id="b-inv-close" class="primary" data-i18n="ui.back"></button>
     </div>
   </div>
+  <div id="inv-cursor" class="iv-cursor" hidden></div>
 </div>
 
 <div id="menu">
   <div class="panel" id="menu-title" hidden>
-    <h1>Cubeforge <small class="ver">V2.3</small></h1>
+    <h1>Cubeforge <small class="ver">V2.4</small></h1>
     <p class="lead" data-wi="title.lead"></p>
     <div id="world-list" class="wlist"></div>
     <div class="btns">
@@ -88,7 +86,7 @@
   </div>
 
   <div class="panel" id="menu-main" hidden>
-    <h1>Cubeforge <small class="ver">V2.3</small></h1>
+    <h1>Cubeforge <small class="ver">V2.4</small></h1>
     <p class="lead" data-i18n="ui.lead"></p>
     <div class="btns">
       <button id="b-start" class="primary" data-i18n="ui.start"></button>
@@ -160,6 +158,7 @@
 <script src="js/input.js"></script>
 <script src="js/mods.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/inventory.js"></script>
 <script src="js/drops.js"></script>
 <script src="js/splash.js"></script>
 <script src="js/mobs.js"></script>

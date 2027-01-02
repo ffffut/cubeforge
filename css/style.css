@@ -159,3 +159,12 @@ button.wide{width:100%;margin-top:10px}
 .invnav[hidden]{display:none}
 .invnav button{min-width:40px;font-size:18px;padding:3px 10px}
 .invnav span{font-size:13px;font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+
+/* V2.4：持ち物（マイクラ風の操作）。非表示は hidden 属性で隠す */
+#inv-top[hidden], #inv-shift[hidden], #inv-nav[hidden], #inv-cursor[hidden]{display:none}
+.inv-bar{display:flex;justify-content:flex-end;margin:0 0 8px}
+#inv-shift.tog{font-size:12px;padding:5px 10px}
+#inv-shift.tog.on{border-color:#ffd166;color:#ffd166}
+.iv-cursor{position:fixed;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(15,20,32,.92);border:2px solid #ffd166;border-radius:8px;box-sizing:border-box}
+.iv-cursor .swatch{width:26px;height:26px}
+.iv-cursor .scnt{right:2px;bottom:1px}

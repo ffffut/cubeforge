@@ -142,7 +142,7 @@
     CF.reloadMods();
     if (!CF.loadWorld(true)) {
       CF.SEED = rec.seed;
-      CF.inv = {};
+      CF.resetInv();
       CF.clearDrops(); CF.clearSplash();
       CF.clearWorld();
       CF.applyStartHotbar();

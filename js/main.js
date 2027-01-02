@@ -9,32 +9,11 @@
   CF.phase = 0.3;   // 朝から始める（0 = 真夜中、0.5 = 正午）
   CF.target = null;
 
-  // ---------- インベントリ（サバイバルのみ。壊すと入り、置くと減る） ----------
-  CF.inv = {};
-  CF.addItem = function (id) {
-    if (!id) return;
-    const had = CF.inv[id] > 0;
-    CF.inv[id] = (CF.inv[id] || 0) + 1;
-    // 初めて拾ったものは、空いているホットバー枠に入れる
-    if (!had && CF.settings.mode === 'survival' && CF.HOTBAR.indexOf(id) < 0) {
-      const e = CF.HOTBAR.indexOf(0);
-      if (e >= 0) CF.HOTBAR[e] = id;
-    }
-    if (CF.settings.mode === 'survival') CF.refreshHotbar();
-    CF.updateBlockName();
-  };
-
   // 最初のホットバー：クリエイティブは初期の並び、サバイバルは空
   CF.applyStartHotbar = function () {
     const creative = CF.settings.mode === 'creative';
     for (let i = 0; i < CF.HOTBAR.length; i++) CF.HOTBAR[i] = creative ? CF.DEFAULT_HOTBAR[i] : 0;
     if (CF.refreshHotbar) CF.refreshHotbar();
-  };
-  CF.takeItem = function (id) {
-    CF.inv[id] = Math.max(0, (CF.inv[id] || 0) - 1);
-    // 持ち物が 0 になると、スロットから消える（buildHotbar で空き枠にする）
-    if (CF.settings.mode === 'survival') CF.refreshHotbar();
-    CF.updateBlockName();
   };
 
   // ---------- チャンクの流し読み ----------
@@ -88,7 +67,7 @@
 
   CF.newWorld = function () {
     CF.SEED = (Math.random() * 1e9) | 0;
-    CF.inv = {};
+    CF.resetInv();
     CF.clearDrops(); CF.clearSplash();
     CF.applyStartHotbar();
     CF.clearWorld();
@@ -136,11 +115,11 @@
       CF.chunks.forEach(function (c) { if (c.modified) edits[CF.key(c.cx, c.cz)] = rleEncode(c.data); });
       const p = CF.player;
       localStorage.setItem(key, JSON.stringify({
-        v: 3,
+        v: 4,
         seed: CF.SEED,
         mode: CF.settings.mode,
         hp: p.hp,
-        inv: CF.inv,
+        stacks: CF.stacks,
         hotbar: CF.HOTBAR.slice(),
         player: { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch },
         edits: edits
@@ -178,7 +157,7 @@
       }
       Object.assign(CF.player, d.player, { vy: 0, onGround: false, fall: 0 });
       CF.player.hp = typeof d.hp === 'number' ? d.hp : CF.MAX_HP;
-      CF.inv = (d.inv && typeof d.inv === 'object') ? d.inv : {};
+      CF.loadInv(d);
       CF.clearDrops(); CF.clearSplash();
       // 古い保存（枠が8つ）は、足りない枠を空にして読む
       if (Array.isArray(d.hotbar)) {
@@ -259,13 +238,13 @@
         const t = CF.target, px = t.x + t.nx, py = t.y + t.ny, pz = t.z + t.nz;
         const id = CF.HOTBAR[CF.state.slot];
         const before = CF.blk(px, py, pz);
-        if (S.mode === 'survival' && !(CF.inv[id] > 0)) {
+        if (S.mode === 'survival' && !CF.stacks[CF.state.slot]) {
           CF.toast(CF.t('msg.noItem'));
         } else {
           CF.placeTarget();
           if (CF.blk(px, py, pz) !== before) {
             CF.sfx('place');
-            if (S.mode === 'survival') CF.takeItem(id);
+            if (S.mode === 'survival') CF.takeSlot(CF.state.slot);
           }
         }
       }
