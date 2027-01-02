@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;color:#f2f4f8;
 .slot{width:50px;height:50px;background:rgba(12,16,28,.72);border:2px solid rgba(255,255,255,.18);border-radius:6px;position:relative;display:grid;place-items:center;box-sizing:border-box;cursor:pointer;touch-action:none}
 .slot.on{border-color:#ffd166}
 .slot b{position:absolute;left:5px;top:2px;font-size:11px;opacity:.75;font-weight:600}
+.scnt{position:absolute;right:4px;bottom:2px;font-size:11px;font-weight:700;opacity:.9;text-shadow:0 1px 2px #000}
 .swatch{width:28px;height:28px;border-radius:3px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
 
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(12,16,28,.82);padding:7px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;border:1px solid rgba(255,255,255,.14);z-index:5;max-width:90vw;overflow:hidden;text-overflow:ellipsis}

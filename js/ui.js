@@ -29,10 +29,13 @@
     const hb = $('hotbar');
     hb.innerHTML = '';
     slotEls = CF.HOTBAR.map(function (id, i) {
+      // サバイバルでは、持ち物が 0 になったアイテムはスロットから消す（表示も出さない）
+      if (CF.settings.mode === 'survival' && id && !(CF.inv[id] > 0)) { CF.HOTBAR[i] = 0; id = 0; }
       const d = el('div', 'slot');
-      const hex = CF.blockDef(id).top.toString(16).padStart(6, '0');
+      const hex = id ? CF.blockDef(id).top.toString(16).padStart(6, '0') : '';
+      const cnt = (id && CF.settings.mode === 'survival') ? '<span class="scnt">×' + (CF.inv[id] || 0) + '</span>' : '';
       d.innerHTML = '<b>' + (i + 1) + '</b><div class="swatch' + (id ? '' : ' none') + '"' +
-        (id ? ' style="background:#' + hex + '"' : '') + '></div>';
+        (id ? ' style="background:#' + hex + '"' : '') + '></div>' + cnt;
       // タップ（スマホ）やクリックで枠を選ぶ
       d.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); CF.selectSlot(i); });
       hb.appendChild(d);
@@ -431,6 +434,7 @@
     if (!ok) { CF.toast(CF.t('msg.noIngredients')); return; }
     r.inputs.forEach(function (p) { CF.inv[p[0]] = (CF.inv[p[0]] || 0) - p[1]; });
     CF.inv[r.output[0]] = (CF.inv[r.output[0]] || 0) + r.output[1];
+    CF.refreshHotbar();
     CF.updateBlockName();
     buildInventory();
     CF.toast(CF.t('msg.crafted'));
@@ -466,6 +470,8 @@
       const cn = el('span', 'invcnt'); cn.textContent = survival ? '×' + (CF.inv[id] || 0) : '∞';
       b.appendChild(sw); b.appendChild(nm); b.appendChild(cn);
       b.addEventListener('click', function () {
+        // サバイバルで持っていないものは、スロットに入れられない
+        if (survival && !(CF.inv[id] > 0)) { CF.toast(CF.t('msg.noItem')); return; }
         CF.HOTBAR[CF.state.slot] = id;
         CF.refreshHotbar();
         buildInventory();

@@ -18,8 +18,9 @@
     // 初めて拾ったものは、空いているホットバー枠に入れる
     if (!had && CF.settings.mode === 'survival' && CF.HOTBAR.indexOf(id) < 0) {
       const e = CF.HOTBAR.indexOf(0);
-      if (e >= 0) { CF.HOTBAR[e] = id; CF.refreshHotbar(); }
+      if (e >= 0) CF.HOTBAR[e] = id;
     }
+    if (CF.settings.mode === 'survival') CF.refreshHotbar();
     CF.updateBlockName();
   };
 
@@ -31,6 +32,8 @@
   };
   CF.takeItem = function (id) {
     CF.inv[id] = Math.max(0, (CF.inv[id] || 0) - 1);
+    // 持ち物が 0 になると、スロットから消える（buildHotbar で空き枠にする）
+    if (CF.settings.mode === 'survival') CF.refreshHotbar();
     CF.updateBlockName();
   };
 
