@@ -1,0 +1,42 @@
+{
+  "name": "cubeforge",
+  "productName": "Cubeforge",
+  "version": "2.0.0",
+  "description": "Cubeforge：ブラウザで遊べるボクセルサンドボックスのデスクトップ版",
+  "main": "main.js",
+  "license": "UNLICENSED",
+  "scripts": {
+    "prepare-app": "node prepare.js",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3",
+    "three": "0.128.0",
+    "typescript": "5.4.5"
+  },
+  "build": {
+    "appId": "io.github.fffuta.cubeforge",
+    "productName": "Cubeforge",
+    "artifactName": "Cubeforge-${version}-win-x64.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    }
+  }
+}
