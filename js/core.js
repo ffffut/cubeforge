@@ -1,6 +1,6 @@
 // Cubeforge: 共通の定数・乱数・ノイズ・ブロック定義
 const CF = (window.CF = window.CF || {});
-CF.VERSION = '2.2';
+CF.VERSION = '2.3';
 
 CF.CS = 16;          // チャンクの一辺（マス）
 CF.H = 64;           // 世界の高さ（マス）
@@ -47,7 +47,7 @@ CF.blockDef = function (id) {
 };
 
 // クリエイティブの初期ホットバー。サバイバルは最初は空（0）で、拾ったものが入る
-CF.DEFAULT_HOTBAR = [1, 2, 3, 10, 11, 5, 6, 4];
+CF.DEFAULT_HOTBAR = [1, 2, 3, 10, 11, 5, 6, 4, 13];
 CF.HOTBAR = CF.DEFAULT_HOTBAR.slice();
 
 CF.SEED = (Math.random() * 1e9) | 0;

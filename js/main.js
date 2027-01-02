@@ -180,8 +180,9 @@
       CF.player.hp = typeof d.hp === 'number' ? d.hp : CF.MAX_HP;
       CF.inv = (d.inv && typeof d.inv === 'object') ? d.inv : {};
       CF.clearDrops(); CF.clearSplash();
-      if (Array.isArray(d.hotbar) && d.hotbar.length === CF.HOTBAR.length) {
-        for (let i = 0; i < CF.HOTBAR.length; i++) CF.HOTBAR[i] = d.hotbar[i] | 0;
+      // 古い保存（枠が8つ）は、足りない枠を空にして読む
+      if (Array.isArray(d.hotbar)) {
+        for (let i = 0; i < CF.HOTBAR.length; i++) CF.HOTBAR[i] = (d.hotbar[i] | 0) || 0;
       } else {
         CF.applyStartHotbar();
       }
