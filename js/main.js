@@ -80,6 +80,7 @@
     CF.chunks.clear();
     CF.edits = new Map();
     CF.resetChunkOrder();
+    if (CF.clearMobs) CF.clearMobs();
   };
 
   CF.newWorld = function () {
@@ -233,6 +234,13 @@
     const dx = -Math.sin(p.yaw) * cp, dy = Math.sin(p.pitch), dz = -Math.cos(p.yaw) * cp;
     CF.target = CF.raycast(p.x, p.y + PL.EYE, p.z, dx, dy, dz, 6);
 
+    // モブに向けて押したら叩く（ブロックは壊さない）
+    if (CF.state.playing && inp.doBreak) {
+      const t = CF.target;
+      const tdist = t ? Math.hypot(t.x + 0.5 - p.x, t.y + 0.5 - (p.y + PL.EYE), t.z + 0.5 - p.z) : 6;
+      if (CF.mobAttack(p.x, p.y + PL.EYE, p.z, dx, dy, dz, tdist)) inp.doBreak = false;
+    }
+
     if (CF.state.playing && CF.target) {
       if (inp.doBreak) {
         const t = CF.target, before = CF.blk(t.x, t.y, t.z);
@@ -274,6 +282,7 @@
     }
 
     CF.updateDrops(dt, p.x, p.y, p.z);
+    CF.updateMobs(dt);
     CF.updateSplash(dt);
     CF.updateSky(CF.phase, dt, p.x, p.z);
     CF.updateInfo(CF.phase);
