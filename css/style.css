@@ -88,10 +88,13 @@ button.wide{width:100%;margin-top:10px}
 .invhot{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .invslot{font-size:12px;padding:7px 9px}
 .invslot.on{border-color:#ffd166;color:#ffd166}
-.invgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:2px}
-.invitem{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;min-width:0}
+.invgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px}
+.invnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:10px}
+.invnav button{min-width:44px;font-size:18px;padding:4px 10px}
+.invnav span{font-size:13px;font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.invitem{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:8px 6px;min-width:0}
 .invitem .swatch{width:26px;height:26px;flex-shrink:0}
-.invitem .invname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.invitem .invname{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 .invitem .invcnt{font-variant-numeric:tabular-nums;font-size:12px;opacity:.8}
 .invitem.empty{opacity:.45}
 .invrec{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}

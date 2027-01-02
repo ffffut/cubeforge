@@ -413,6 +413,7 @@
     CF.state.inv = true;
     $('menu').hidden = true;
     $('inventory').hidden = false;
+    invPage = 0;
     buildInventory();
   };
 
@@ -455,12 +456,19 @@
     });
   }
 
+  // 持ち物画面：1ページ8マス・3列。前後のページに送れる
+  const INV_PER_PAGE = 8;
+  let invPage = 0;
+
   function buildInventory() {
     buildRecipes();
     const survival = CF.settings.mode === 'survival';
     const grid = $('inv-grid');
     grid.innerHTML = '';
-    CF.allItems().forEach(function (id) {
+    const all = CF.allItems();
+    const pages = Math.max(1, Math.ceil(all.length / INV_PER_PAGE));
+    invPage = Math.min(Math.max(0, invPage), pages - 1);
+    all.slice(invPage * INV_PER_PAGE, invPage * INV_PER_PAGE + INV_PER_PAGE).forEach(function (id) {
       const d = CF.blockDef(id);
       const b = el('button', 'invitem');
       if (survival && !(CF.inv[id] > 0)) b.classList.add('empty');
@@ -478,6 +486,10 @@
       });
       grid.appendChild(b);
     });
+
+    $('inv-page').textContent = (invPage + 1) + ' / ' + pages;
+    $('b-inv-prev').disabled = invPage <= 0;
+    $('b-inv-next').disabled = invPage >= pages - 1;
 
     const hb = $('inv-hotbar');
     hb.innerHTML = '';
@@ -550,6 +562,8 @@
     $('b-sample-ts').addEventListener('click', function () { sample('ts'); });
     $('b-sample-map').addEventListener('click', function () { sample('map'); });
     $('b-inv-close').addEventListener('click', function () { CF.resumePlay(); });
+    $('b-inv-prev').addEventListener('click', function () { invPage--; buildInventory(); });
+    $('b-inv-next').addEventListener('click', function () { invPage++; buildInventory(); });
     function sample(key) {
       CF.addSample(key).then(function (m) {
         buildMods();
