@@ -3,6 +3,7 @@
   const CF = window.CF;
   const EXT = {
     ja: {
+      'set.quality': '描画品質', 'set.qAuto': '自動（端末に合わせる）', 'set.qLow': '軽い', 'set.qNormal': '標準', 'set.qHigh': '高',
       'ui.controls': '操作設定', 'ui.resetKeys': 'キーを初期化', 'ui.pressKey': 'キーを押してください（Escで取消）',
       'ui.padTitle': 'コントローラー', 'ui.padMap': 'A:ジャンプ　B:下降　X:ダッシュ　RT:壊す　LT:置く　LB/RB:ブロック選択　Start:メニュー　左スティック:移動　右スティック:視点',
       'ui.sampleRealism': 'サンプル：影MOD', 'ui.sampleJson': 'サンプル：JSON', 'ui.sampleXml': 'サンプル：XML', 'ui.sampleTs': 'サンプル：TypeScript',
@@ -25,6 +26,7 @@
       'msg.craftCreative': 'クリエイティブでは材料は不要です', 'block.glass': 'ガラス', 'block.brick': '石レンガ'
     },
     en: {
+      'set.quality': 'Graphics quality', 'set.qAuto': 'Auto (by device)', 'set.qLow': 'Low', 'set.qNormal': 'Normal', 'set.qHigh': 'High',
       'ui.controls': 'Controls', 'ui.resetKeys': 'Reset keys', 'ui.pressKey': 'Press a key (Esc to cancel)',
       'ui.padTitle': 'Controller', 'ui.padMap': 'A: jump  B: descend  X: sprint  RT: break  LT: place  LB/RB: select block  Start: menu  Left stick: move  Right stick: look',
       'ui.sampleRealism': 'Sample: Shadow mod', 'ui.sampleJson': 'Sample: JSON', 'ui.sampleXml': 'Sample: XML', 'ui.sampleTs': 'Sample: TypeScript',

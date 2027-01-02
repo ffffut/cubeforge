@@ -22,7 +22,7 @@
 
   // プレイヤーの周りを距離順に読み込み、遠いものは解除する
   CF.updateChunks = function (px, pz, loadBudget, meshBudget) {
-    const R = CF.settings.renderChunks;
+    const R = CF.effChunks();
     const pcx = Math.floor(px / CS), pcz = Math.floor(pz / CS);
     const key = pcx + ',' + pcz + ',' + R;
     if (key !== orderKey) {
@@ -196,12 +196,24 @@
   let fpsFrames = 0, fpsTime = 0;
   const fpsEl = document.getElementById('fps');
 
+  // 物理・時間は一定の刻み（1/60秒）で進める。FPS が低くても、同じ時間なら同じ画面になる
+  const STEP = 1 / 60, MAX_STEPS = 8;
+  let acc = 0;
+
+  function simulate(dt) {
+    CF.phase = (CF.phase + dt / CF.settings.dayLength) % 1;
+    CF.step(dt, CF.state.playing);
+    CF.updateDrops(dt, CF.player.x, CF.player.y, CF.player.z);
+    CF.updateMobs(dt);
+    CF.updateSplash(dt);
+    CF.updateSky(CF.phase, dt, CF.player.x, CF.player.z);
+  }
+
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const frameDt = Math.min(0.25, (now - last) / 1000);
     last = now;
     const S = CF.settings, p = CF.player, inp = CF.input, PL = CF.PLAYER;
 
-    CF.phase = (CF.phase + dt / S.dayLength) % 1;
     CF.pollPad();
     CF.updateMove();
 
@@ -251,8 +263,12 @@
     }
     inp.doBreak = false; inp.doPlace = false;
 
-    CF.step(dt, CF.state.playing);
-    inp.jump = false;
+    // 一定の刻みで物理を進める（余った時間は追いつく。遅れすぎたら諦める）
+    acc += frameDt;
+    let steps = 0;
+    while (acc >= STEP - 1e-9 && steps < MAX_STEPS) { simulate(STEP); acc -= STEP; steps++; }   // 1e-9 は丸め誤差の吸収
+    if (steps === MAX_STEPS) acc = 0;
+    if (steps > 0) inp.jump = false;
 
     CF.camera.position.set(p.x, p.y + PL.EYE, p.z);
     CF.camera.rotation.set(p.pitch, p.yaw, 0);
@@ -264,14 +280,10 @@
       CF.highlight.visible = false;
     }
 
-    CF.updateDrops(dt, p.x, p.y, p.z);
-    CF.updateMobs(dt);
-    CF.updateSplash(dt);
-    CF.updateSky(CF.phase, dt, p.x, p.z);
     CF.updateInfo(CF.phase);
     CF.drawOverlays(now, { x: p.x, y: p.y, z: p.z, yaw: p.yaw });
 
-    fpsFrames++; fpsTime += dt;
+    fpsFrames++; fpsTime += frameDt;
     if (fpsTime >= 0.5) {
       fpsEl.textContent = Math.round(fpsFrames / fpsTime) + ' FPS';
       fpsFrames = 0; fpsTime = 0;

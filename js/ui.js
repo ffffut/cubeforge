@@ -142,6 +142,8 @@
     { key: 'mode', label: 'set.mode', type: 'select', apply: 'mode',
       options: () => [['survival', 'mode.survival'], ['creative', 'mode.creative']] },
     { g: 'grp.render' },
+    { key: 'quality', label: 'set.quality', type: 'select', apply: 'quality',
+      options: () => [['auto', 'set.qAuto'], ['low', 'set.qLow'], ['normal', 'set.qNormal'], ['high', 'set.qHigh']] },
     { key: 'renderChunks', label: 'set.renderChunks', type: 'range', min: 2, max: 8, step: 1, unit: 'unit.chunk', apply: 'fog' },
     { key: 'shadows', label: 'set.shadows', type: 'select', apply: 'shadows',
       options: () => [['off', 'set.shadowsOff'], ['low', 'set.shadowsLow'], ['high', 'set.shadowsHigh']] },
@@ -169,6 +171,7 @@
   function applySetting(kind) {
     if (kind === 'fog') CF.applyFog();
     else if (kind === 'shadows') CF.applyShadows();
+    else if (kind === 'quality') CF.applyQuality();
     else if (kind === 'mesh') { CF.applyMaterials(); CF.rebuildAll(); }
     else if (kind === 'fov') CF.applyFov();
     else if (kind === 'fps') $('fps').hidden = !CF.settings.showFps;

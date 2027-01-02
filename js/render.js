@@ -7,7 +7,7 @@
   // 現在の表示オプション。リアル表現がオフのときは テクスチャ・AO・影 を使わない
   CF.fx = function () {
     if (!CF.realism) return { texture: !!CF.settings.texture, ao: false, shadows: 'off' };
-    return { texture: !!CF.settings.texture, ao: !!CF.settings.ao, shadows: CF.settings.shadows };
+    return { texture: !!CF.settings.texture, ao: !!CF.settings.ao, shadows: CF.effQuality() === 'low' ? 'off' : CF.settings.shadows };
   };
 
   function makeTex(canvas, nearest) {
@@ -18,9 +18,32 @@
     return t;
   }
 
+  // 描画品質：auto は端末で決める（タッチ端末・CPU のコアが 4 つ以下なら軽い）
+  CF.effQuality = function () {
+    const q = CF.settings.quality;
+    if (q === 'low' || q === 'normal' || q === 'high') return q;
+    return (CF.isTouch || (navigator.hardwareConcurrency || 4) <= 4) ? 'low' : 'normal';
+  };
+  CF.pixelRatio = function () {
+    const q = CF.effQuality();
+    if (q === 'low') return 1;
+    return Math.min(window.devicePixelRatio || 1, q === 'normal' ? 1.5 : 2);
+  };
+  // 描画距離。軽いときは 3 チャンクまで
+  CF.effChunks = function () {
+    const R = CF.settings.renderChunks;
+    return CF.effQuality() === 'low' ? Math.min(R, 3) : R;
+  };
+  CF.applyQuality = function () {
+    CF.renderer.setPixelRatio(CF.pixelRatio());
+    CF.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    CF.applyShadows();
+    CF.applyFog();
+  };
+
   CF.init3D = function (canvas) {
-    const r = (CF.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const r = (CF.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: CF.effQuality() !== 'low' }));
+    r.setPixelRatio(CF.pixelRatio());
     r.setSize(window.innerWidth, window.innerHeight, false);
     r.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -147,7 +170,7 @@
   };
 
   CF.applyFog = function () {
-    const far = CF.settings.renderChunks * CF.CS;
+    const far = CF.effChunks() * CF.CS;
     CF.scene.fog.far = far;
     CF.scene.fog.near = far * 0.55;
   };

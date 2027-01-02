@@ -6,6 +6,7 @@
   CF.DEFAULTS = {
     lang: 'auto',          // auto / ja / en / zh / ko / es
     mode: 'survival',      // survival / creative
+    quality: 'auto',       // 描画品質：auto / low / normal / high（軽い端末では auto が low になる）
     renderChunks: 5,       // 描画半径（チャンク数）
     shadows: 'high',       // リアル表現が有効なときだけ使う：off / low / high
     ao: true,              // リアル表現が有効なときだけ使う
